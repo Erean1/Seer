@@ -12,6 +12,7 @@ import { TeamEntity } from './modules/team/entities/team.entity';
 import { TeamMemberEntity } from './modules/team/entities/team-member.entity';
 import { SiteEntity } from './modules/site/entities/site.entity';
 import { MailerModule } from '@nestjs-modules/mailer';
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
@@ -30,6 +31,23 @@ import { MailerModule } from '@nestjs-modules/mailer';
           synchronize: true,
         };
       },
+    }),
+    MailerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        transport: {
+          host: configService.get<string>('MAIL_HOST'),
+          port: configService.get<string>('MAIL_PORT') || 587,
+          auth: {
+            user: configService.get<string>('MAIL_USER'),
+            pass: configService.get<string>('MAIL_PASS'),
+          },
+        },
+        defaults: {
+          from: 'SeerTeam@example.com',
+        },
+      }),
     }),
     AuthModule,
     UserModule,

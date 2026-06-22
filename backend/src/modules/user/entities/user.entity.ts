@@ -34,14 +34,15 @@ export class UserEntity {
   @Column({ name: 'verify_otp', default: '' })
   verifyOtp!: string;
 
-  @Column({ name: 'verify_otp_expire_at', nullable: true })
-  verifyOtpExpireAt!: Date;
+  @Column({ type: 'timestamp', name: 'verify_otp_expire_at', nullable: true })
+  verifyOtpExpireAt!: Date | null;
 
   @Column({ name: 'reset_otp', default: '' })
   resetOtp!: string;
 
-  @Column({ name: 'reset_otp_expire_at', nullable: true })
-  resetOtpExpireAt!: Date;
+  @Column({ type: 'timestamp', name: 'reset_otp_expire_at', nullable: true })
+  // Neden timestamp null verdiğimizde obje olarak görüyor typeorm bunu postgres de hata fırlatıyor obje tipinde sütun olmadığı için timestamp yapınca türü ben veriyom typeorm kendisi çözümlemiyor
+  resetOtpExpireAt!: Date | null;
 
   @Column({ nullable: true })
   role!: string;

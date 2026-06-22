@@ -1,22 +1,38 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { UserEntity } from './entities/user.entity';
-import { Repository } from 'typeorm';
 import { CreateUserDto } from './dtos/create-user.dto';
+import { UserRepository } from './user.repository';
 
 @Injectable()
 export class UserService {
-  constructor(
-    @InjectRepository(UserEntity)
-    private userRepository: Repository<UserEntity>,
-  ) {}
+  constructor(private readonly userRepository: UserRepository) {}
 
   async createUser(userData: CreateUserDto) {
-    const newUser = this.userRepository.create(userData);
-    return await this.userRepository.save(newUser);
+    return await this.userRepository.createUser(userData);
   }
 
   async findByEmail(email: string) {
-    return this.userRepository.findOne({ where: { email } });
+    return await this.userRepository.findByEmail(email);
+  }
+  async findById(id: string) {
+    return await this.userRepository.findById(id);
+  }
+  async updateRefreshToken(userId: string, refreshTokenHash: string) {
+    return await this.userRepository.updateRefreshToken(
+      userId,
+      refreshTokenHash,
+    );
+  }
+  async updateUserVerify(userId: string) {
+    return await this.userRepository.updateUserVerify(userId);
+  }
+  async updateUserResetOtp(userId: string, resetOtp: string, expireDate: Date) {
+    return await this.userRepository.updateUserResetOtp(
+      userId,
+      resetOtp,
+      expireDate,
+    );
+  }
+  async updateUserPassword(userId: string, passwordHash: string) {
+    return await this.userRepository.updateUserPassword(userId, passwordHash);
   }
 }
