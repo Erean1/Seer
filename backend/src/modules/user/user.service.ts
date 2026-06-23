@@ -1,11 +1,22 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { UserRepository } from './user.repository';
+import bcrypt from 'bcrypt';
+import { MailerService } from '@nestjs-modules/mailer';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly userRepository: UserRepository) {}
-
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly mailService: MailerService,
+  ) {}
+  async getUser(userId: string) {
+    return this.userRepository.getUser(userId);
+  }
   async createUser(userData: CreateUserDto) {
     return await this.userRepository.createUser(userData);
   }
@@ -34,5 +45,58 @@ export class UserService {
   }
   async updateUserPassword(userId: string, passwordHash: string) {
     return await this.userRepository.updateUserPassword(userId, passwordHash);
+  }
+  async updateUserAvatar(userId: string, fileName: string) {
+    await this.userRepository.updateUserAvatar(userId, fileName);
+  }
+
+  // Password Reset
+  async sendPasswordResetOtp(email: string): Promise<number> {
+    const user = await this.validateUserExits(email);
+    const otpCode = Math.floor(Math.random() * (9999 - 1000 + 1)) + 1000;
+    try {
+      await this.mailService.sendMail({
+        to: email,
+        subject: 'Reset Password Otp',
+        text: `Reset OTP is ${otpCode}`,
+      });
+    } catch (err) {
+      console.error(err);
+    }
+    const expireDate = new Date();
+    expireDate.setMinutes(expireDate.getMinutes() + 15);
+
+    await this.updateUserResetOtp(user.id, otpCode.toString(), expireDate);
+    return otpCode;
+  }
+
+  async resetPassword(
+    resetOtp: string,
+    email: string,
+    password: string,
+    confirmPassword: string,
+  ) {
+    if (password !== confirmPassword) {
+      throw new BadRequestException("Passwords doen't match");
+    }
+
+    const user = await this.validateUserExits(email);
+
+    if (user.resetOtp !== resetOtp) {
+      throw new BadRequestException("Otp Codes doesn't match");
+    }
+    if (user.resetOtpExpireAt && user.resetOtpExpireAt < new Date()) {
+      throw new BadRequestException('Otp Code expired try again');
+    }
+    const passwordHash = await bcrypt.hash(password, 10);
+    return await this.updateUserPassword(user.id, passwordHash);
+  }
+  // userIsExists
+  async validateUserExits(email: string) {
+    const userIsExists = await this.findByEmail(email);
+    if (!userIsExists) {
+      throw new NotFoundException('User Not Found');
+    }
+    return userIsExists;
   }
 }

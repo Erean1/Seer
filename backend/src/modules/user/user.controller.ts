@@ -1,0 +1,71 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Req,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { UserService } from './user.service';
+import { ProfileService } from './profile.service';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import path from 'path';
+import { AccessAuthGuard } from 'src/infrastructure/guards/access-auth.guard';
+import { GetMeResponseDto } from './dtos/getMe.response.dto';
+@Controller('user')
+export class UserController {
+  constructor(
+    private readonly userService: UserService,
+    private readonly profileService: ProfileService,
+  ) {}
+
+  // Profile
+  @Get('profile/me')
+  @UseGuards(AccessAuthGuard)
+  async getMe(@Req() req: any): Promise<GetMeResponseDto> {
+    return await this.profileService.getMe(req.user?.id);
+  }
+
+  @Post('profile/upload-avatar')
+  @UseGuards(AccessAuthGuard)
+  @UseInterceptors(
+    FileInterceptor('avatar', {
+      storage: diskStorage({
+        destination: path.join(process.cwd(), 'uploads', 'user-avatars'),
+        filename(req, file, callback) {
+          const uniqueSuffix =
+            Date.now() + '-' + Math.round(Math.random() * 1e9);
+          callback(null, uniqueSuffix + '-' + file.originalname);
+        },
+      }),
+    }),
+  )
+  async uploadAvatar(@UploadedFile() avatar, @Req() req) {
+    await this.profileService.updateAvatar(req.user.id, avatar);
+    return 'OK';
+  }
+  // Reset Password
+  @Post('sendPasswordResetOtp')
+  async sendPasswordResetOtp(@Body('email') email: string): Promise<number> {
+    return await this.userService.sendPasswordResetOtp(email);
+  }
+
+  @Post('resetPassword')
+  async resetPassword(
+    @Body('resetOtp') otpCode: string,
+    @Body('password') password: string,
+    @Body('confirmPassword') confirmPassword: string,
+    @Query('email') email: string,
+  ) {
+    return await this.userService.resetPassword(
+      otpCode,
+      email,
+      password,
+      confirmPassword,
+    );
+  }
+}

@@ -8,6 +8,9 @@ export class UserRepository {
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
   ) {}
+  async getUser(userId: string) {
+    return await this.userRepository.findOne({ where: { id: userId } });
+  }
   async createUser(userData: CreateUserDto) {
     const newUser = this.userRepository.create(userData);
     return await this.userRepository.save(newUser);
@@ -19,22 +22,25 @@ export class UserRepository {
     return await this.userRepository.findOne({ where: { id } });
   }
   async updateRefreshToken(userId: string, refreshTokenHash: string) {
-    return this.userRepository.update(userId, { refreshTokenHash });
+    return await this.userRepository.update(userId, { refreshTokenHash });
   }
   async updateUserVerify(userId: string) {
-    return this.userRepository.update(userId, { isVerified: true });
+    return await this.userRepository.update(userId, { isVerified: true });
   }
   async updateUserResetOtp(userId: string, resetOtp: string, expireDate: Date) {
-    return this.userRepository.update(userId, {
+    return await this.userRepository.update(userId, {
       resetOtp,
       resetOtpExpireAt: expireDate,
     });
   }
   async updateUserPassword(userId: string, passwordHash: string) {
-    return this.userRepository.update(userId, {
+    return await this.userRepository.update(userId, {
       passwordHash,
       resetOtp: '',
       resetOtpExpireAt: null,
     });
+  }
+  async updateUserAvatar(userId: string, fileName: string) {
+    return await this.userRepository.update(userId, { avatarUrl: fileName });
   }
 }

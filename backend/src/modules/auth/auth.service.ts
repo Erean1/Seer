@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ConflictException,
+  forwardRef,
+  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -19,6 +21,7 @@ import { RegisterResponseDto } from './dtos/register.response.dto';
 @Injectable()
 export class AuthService {
   constructor(
+    @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     private readonly mailerService: MailerService,
     private readonly tokenService: TokenService,
@@ -102,51 +105,6 @@ export class AuthService {
       throw new BadRequestException('User already verified');
     }
     return await this.userService.updateUserVerify(user.id);
-  }
-
-  // Password Reset
-  async sendPasswordResetOtp(email: string) {
-    const user = await this.validateUserExits(email);
-    const otpCode = Math.floor(Math.random() * (9999 - 1000 + 1)) + 1000;
-    try {
-      await this.mailerService.sendMail({
-        to: email,
-        subject: 'Reset Password Otp',
-        text: `Reset OTP is ${otpCode}`,
-      });
-    } catch (err) {
-      console.error(err);
-    }
-    const expireDate = new Date();
-    expireDate.setMinutes(expireDate.getMinutes() + 15);
-
-    return await this.userService.updateUserResetOtp(
-      user.id,
-      otpCode.toString(),
-      expireDate,
-    );
-  }
-
-  async resetPassword(
-    resetOtp: string,
-    email: string,
-    password: string,
-    confirmPassword: string,
-  ) {
-    if (password !== confirmPassword) {
-      throw new BadRequestException("Passwords doen't match");
-    }
-
-    const user = await this.validateUserExits(email);
-
-    if (user.resetOtp !== resetOtp) {
-      throw new BadRequestException("Otp Codes doesn't match");
-    }
-    if (user.resetOtpExpireAt && user.resetOtpExpireAt < new Date()) {
-      throw new BadRequestException('Otp Code expired try again');
-    }
-    const passwordHash = await bcrypt.hash(password, 10);
-    return await this.userService.updateUserPassword(user.id, passwordHash);
   }
 
   // userIsExists

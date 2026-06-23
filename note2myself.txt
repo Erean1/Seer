@@ -1,0 +1,1 @@
+Docker uploads tamamen farklı bir makinede olduğu için her zaman volumes oluştur köprüyü kur!
