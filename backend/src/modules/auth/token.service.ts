@@ -14,7 +14,7 @@ export class TokenService {
   }
   async generateRefreshToken(id: string) {
     return this.jwtService.signAsync(
-      { id },
+      { sub: id },
       { secret: process.env.REFRESH_SECRET },
     );
   }

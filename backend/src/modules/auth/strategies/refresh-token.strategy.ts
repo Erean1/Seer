@@ -1,4 +1,3 @@
-import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
@@ -11,7 +10,6 @@ export class RefreshTokenStrategy extends PassportStrategy(
   'jwt-refresh',
 ) {
   constructor(
-    private readonly configService: ConfigService,
     private readonly tokenService: TokenService,
     private readonly userService: UserService,
   ) {
@@ -21,7 +19,7 @@ export class RefreshTokenStrategy extends PassportStrategy(
         ExtractJwt.fromAuthHeaderAsBearerToken(),
       ]),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('REFRESH_SECRET') || '',
+      secretOrKey: process.env.REFRESH_SECRET || '',
       passReqToCallback: true,
     });
   }

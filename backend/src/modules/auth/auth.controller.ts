@@ -35,11 +35,13 @@ export class AuthController {
       await this.authService.login(loginDto);
     res.cookie('accessToken', accessToken, {
       httpOnly: true,
+      signed: true,
       maxAge: 15 * 60 * 1000,
       sameSite: 'strict',
     });
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
+      signed: true,
       maxAge: 7 * 24 * 60 * 60 * 1000,
       sameSite: 'strict',
     });
@@ -51,25 +53,6 @@ export class AuthController {
     return await this.authService.verifyUser(email);
   }
 
-  @Post('sendPasswordResetOtp')
-  async sendPasswordResetOtp(@Body('email') email: string) {
-    console.log(email);
-    return await this.authService.sendPasswordResetOtp(email);
-  }
-  @Post('resetPassword')
-  async resetPassword(
-    @Body('resetOtp') otpCode: string,
-    @Body('password') password: string,
-    @Body('confirmPassword') confirmPassword: string,
-    @Query('email') email: string,
-  ) {
-    return await this.authService.resetPassword(
-      otpCode,
-      email,
-      password,
-      confirmPassword,
-    );
-  }
   @Post('logout')
   logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie('accessToken');
