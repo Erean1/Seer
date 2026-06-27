@@ -1,1 +1,6 @@
-Docker uploads tamamen farklı bir makinede olduğu için her zaman volumes oluştur köprüyü kur!
+- Docker uploads tamamen farklı bir makinede olduğu için her zaman volumes oluştur köprüyü kur! docker workdire göre
+- Nestjs Circular Dependency çözümü forwardRef() Modül A modül b lazım modül b modül a lazım ikiside birbirini beklicek bekleme diyosun
+- Nestjs te @Res yapinca yanındaki resin tipini otomatik response yapar jse gömer ben yanına : Response yazınca gidip expresstekini okuyamaz ve js derki bilmiyorum
+  gömemem o yüzden sadece type diyorum js e gömme diyorum
+- useFactory imports bu modül lazım bunu bekle der inject onun içindeki servisi ekler sonra factory fonksiyonunu kullanırsın
+

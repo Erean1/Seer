@@ -16,6 +16,8 @@ import { diskStorage } from 'multer';
 import path from 'path';
 import { AccessAuthGuard } from 'src/infrastructure/guards/access-auth.guard';
 import { GetMeResponseDto } from './dtos/getMe.response.dto';
+import { GetCurrentUser } from 'src/infrastructure/decorators/current-user.decorator';
+import { GetCurrentUserId } from 'src/infrastructure/decorators/current-user-id.decorator';
 @Controller('user')
 export class UserController {
   constructor(
@@ -44,8 +46,11 @@ export class UserController {
       }),
     }),
   )
-  async uploadAvatar(@UploadedFile() avatar, @Req() req) {
-    await this.profileService.updateAvatar(req.user.id, avatar);
+  async uploadAvatar(
+    @UploadedFile() avatar,
+    @GetCurrentUserId() userId: string,
+  ) {
+    await this.profileService.updateAvatar(userId, avatar);
     return 'OK';
   }
   // Reset Password
