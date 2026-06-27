@@ -1,6 +1,4 @@
 import type { Request, Response } from 'express';
-// Nestjs te @Res yapinca yanındaki resin tipini otomatik response yapar jse gömer ben yanına : Response yazınca gidip expresstekini okuyamaz ve js derki bilmiyorum
-// gömemem o yüzden sadece type diyorum js e gömme diyorum
 import {
   Body,
   Controller,

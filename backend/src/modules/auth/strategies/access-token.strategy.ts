@@ -3,6 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { UserService } from 'src/modules/user/user.service';
+import { IAccessPayload } from '../interfaces/access-payload.interface';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt-access') {
@@ -17,15 +18,10 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt-access') {
     });
   }
 
-  async validate(payload: { sub: string; email: string; username: string }) {
-    const user = await this.userService.findById(payload.sub);
-    if (!user) throw new UnauthorizedException('User Not Found');
+  validate(payload: IAccessPayload) {
     return {
-      id: user?.id,
-      email: user?.email,
-      username: user?.username,
-      role: user?.role,
-      isVerified: user?.isVerified,
+      id: payload.sub,
+      ...payload,
     };
   }
 }

@@ -11,7 +11,6 @@ import { UserEntity } from 'src/modules/user/entities/user.entity';
 
 export enum UserRole {
   OWNER = 'OWNER',
-  ADMIN = 'ADMIN',
   DEVELOPER = 'DEVELOPER',
 }
 
@@ -19,12 +18,6 @@ export enum UserRole {
 export class TeamMemberEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
-
-  @Column({ name: 'team_id' })
-  teamId!: string;
-
-  @Column({ name: 'user_id' })
-  userId!: string;
 
   @Column({ type: 'enum', enum: UserRole, default: UserRole.DEVELOPER })
   role!: UserRole;
