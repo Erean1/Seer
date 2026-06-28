@@ -11,5 +11,6 @@ import { TeamRepository } from './team.repository';
   imports: [TypeOrmModule.forFeature([TeamEntity, TeamMemberEntity])],
   controllers: [TeamController],
   providers: [TeamService, TeamMembersRepositry, TeamRepository],
+  exports: [TeamService],
 })
 export class TeamModule {}

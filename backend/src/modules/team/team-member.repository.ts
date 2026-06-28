@@ -1,7 +1,9 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { TeamMemberEntity, UserRole } from './entities/team-member.entity';
 import { Repository } from 'typeorm';
+import { Injectable } from '@nestjs/common';
 
+@Injectable()
 export class TeamMembersRepositry {
   constructor(
     @InjectRepository(TeamMemberEntity)
@@ -10,9 +12,12 @@ export class TeamMembersRepositry {
 
   // getMembers - addMember - removeMember
 
-  async getMember(userId: string): Promise<TeamMemberEntity | null> {
+  async getMember(
+    teamId: string,
+    userId: string,
+  ): Promise<TeamMemberEntity | null> {
     return await this.teamMembersRepository.findOne({
-      where: { user: { id: userId } },
+      where: { team: { id: teamId }, user: { id: userId } },
     });
   }
 

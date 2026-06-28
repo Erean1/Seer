@@ -52,7 +52,7 @@ export class TeamService {
       .replace(/ö/g, 'o')
       .replace(/ç/g, 'c');
 
-    const isMember = await this.isMember(userId);
+    const isMember = await this.isMember(teamId, userId);
     this.isOwner(isMember.role);
 
     teamData['slug'] = newSlug;
@@ -60,7 +60,7 @@ export class TeamService {
     return this.teamRepository.updateTeam(team as TeamEntity, teamData);
   }
   async deleteTeam(userId: string, teamId: string): Promise<void> {
-    const isMember = await this.isMember(userId);
+    const isMember = await this.isMember(teamId, userId);
     this.isOwner(isMember.role);
     await this.teamRepository.deleteTeam(teamId);
   }
@@ -75,7 +75,7 @@ export class TeamService {
     userId: string,
     reqUserId: string,
   ): Promise<TeamMemberEntity> {
-    const isMember = await this.isMember(reqUserId);
+    const isMember = await this.isMember(teamId, reqUserId);
     this.isOwner(isMember.role);
     return await this.teamMembersRepository.addMember(teamId, userId);
   }
@@ -85,19 +85,19 @@ export class TeamService {
     userId: string,
     reqUserId: string,
   ): Promise<void> {
-    const isMember = await this.isMember(reqUserId);
+    const isMember = await this.isMember(teamId, reqUserId);
     this.isOwner(isMember.role);
     await this.teamMembersRepository.removeMember(teamId, userId);
   }
 
-  private async isMember(userId: string): Promise<TeamMemberEntity> {
-    const isMember = await this.teamMembersRepository.getMember(userId);
+  async isMember(teamId: string, userId: string): Promise<TeamMemberEntity> {
+    const isMember = await this.teamMembersRepository.getMember(teamId, userId);
     if (!isMember) {
       throw new ForbiddenException('Access Denied');
     }
     return isMember;
   }
-  private isOwner(memberRole: UserRole): void {
+  isOwner(memberRole: UserRole): void {
     const isOwner = memberRole === UserRole.OWNER;
     if (!isOwner) {
       throw new ForbiddenException('Access Denied');
