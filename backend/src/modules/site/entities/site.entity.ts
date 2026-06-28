@@ -20,9 +20,6 @@ export class SiteEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ name: 'team_id' })
-  teamId!: string;
-
   @Column()
   name!: string;
 
