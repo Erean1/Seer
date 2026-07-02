@@ -16,8 +16,8 @@ import { diskStorage } from 'multer';
 import path from 'path';
 import { AccessAuthGuard } from 'src/infrastructure/guards/access-auth.guard';
 import { GetMeResponseDto } from './dtos/getMe.response.dto';
-import { GetCurrentUser } from 'src/infrastructure/decorators/current-user.decorator';
 import { GetCurrentUserId } from 'src/infrastructure/decorators/current-user-id.decorator';
+import { Throttle } from '@nestjs/throttler';
 @Controller('user')
 export class UserController {
   constructor(
@@ -26,12 +26,14 @@ export class UserController {
   ) {}
 
   // Profile
+  @Throttle({ read: {} })
   @Get('profile/me')
   @UseGuards(AccessAuthGuard)
-  async getMe(@Req() req: any): Promise<GetMeResponseDto> {
-    return await this.profileService.getMe(req.user?.id);
+  async getMe(@GetCurrentUserId() userId: string): Promise<GetMeResponseDto> {
+    return await this.profileService.getMe(userId);
   }
 
+  @Throttle({ write: {} })
   @Post('profile/upload-avatar')
   @UseGuards(AccessAuthGuard)
   @UseInterceptors(
@@ -53,12 +55,15 @@ export class UserController {
     await this.profileService.updateAvatar(userId, avatar);
     return 'OK';
   }
+
   // Reset Password
+  @Throttle({ write: {} })
   @Post('sendPasswordResetOtp')
   async sendPasswordResetOtp(@Body('email') email: string): Promise<number> {
     return await this.userService.sendPasswordResetOtp(email);
   }
 
+  @Throttle({ write: {} })
   @Post('resetPassword')
   async resetPassword(
     @Body('resetOtp') otpCode: string,

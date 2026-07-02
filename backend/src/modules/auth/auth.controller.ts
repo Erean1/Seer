@@ -13,17 +13,20 @@ import { RegisterRequestDto } from './dtos/register.request.dto';
 import { LoginRequestDto } from './dtos/login.request.dto';
 import { RefreshAuthGuard } from 'src/modules/auth/guards/refresh-auth.guard';
 import { UserEntity } from '../user/entities/user.entity';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
   // Register - Login - VerifyUser - SendResetOtp - ResetPassword
   constructor(private readonly authService: AuthService) {}
 
+  @Throttle({ auth: {} })
   @Post('register')
   async register(@Body() registerDto: RegisterRequestDto) {
     return await this.authService.register(registerDto);
   }
 
+  @Throttle({ auth: {} })
   @Post('login')
   async login(
     @Res({ passthrough: true }) res: Response,

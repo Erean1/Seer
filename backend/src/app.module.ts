@@ -12,6 +12,13 @@ import { TeamEntity } from './modules/team/entities/team.entity';
 import { TeamMemberEntity } from './modules/team/entities/team-member.entity';
 import { SiteEntity } from './modules/site/entities/site.entity';
 import { MailerModule } from '@nestjs-modules/mailer';
+import {
+  hours,
+  minutes,
+  ThrottlerGuard,
+  ThrottlerModule,
+} from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -49,12 +56,42 @@ import { MailerModule } from '@nestjs-modules/mailer';
         },
       }),
     }),
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          name: 'global',
+          ttl: minutes(1),
+          limit: 1000,
+        },
+        {
+          name: 'auth',
+          ttl: hours(1),
+          limit: 10,
+        },
+        {
+          name: 'read',
+          ttl: minutes(30),
+          limit: 30,
+        },
+        {
+          name: 'write',
+          ttl: minutes(1),
+          limit: 10,
+        },
+      ],
+    }),
     AuthModule,
     UserModule,
     TeamModule,
     SiteModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

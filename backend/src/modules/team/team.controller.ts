@@ -16,24 +16,31 @@ import { AccessAuthGuard } from 'src/infrastructure/guards/access-auth.guard';
 import { GetCurrentUserId } from 'src/infrastructure/decorators/current-user-id.decorator';
 import { TeamEntity } from './entities/team.entity';
 import { UpdateTeamRequestDto } from './dtos/update-team.request.dto';
-import { TeamMemberEntity } from './entities/team-member.entity';
+import { TeamMemberEntity, UserRole } from './entities/team-member.entity';
+import { Throttle } from '@nestjs/throttler';
+import { TeamRoleGuard } from 'src/infrastructure/guards/team-role.guard';
+import { Roles } from 'src/infrastructure/decorators/roles.decorator';
 
 @Controller('teams')
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
+  @Throttle({ read: {} })
   @Get()
   @UseGuards(AccessAuthGuard)
   async getMyTeams(@GetCurrentUserId() userId: string): Promise<TeamEntity[]> {
     return this.teamService.getMyTeams(userId);
   }
 
+  @Throttle({ read: {} })
   @Get('/:teamId')
-  @UseGuards(AccessAuthGuard)
+  @Roles(UserRole.DEVELOPER, UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async getTeam(@Param('teamId') teamId: string): Promise<TeamEntity | null> {
     return await this.teamService.getTeam(teamId);
   }
 
+  @Throttle({ write: {} })
   @Post()
   @UseGuards(AccessAuthGuard)
   async createTeam(
@@ -43,8 +50,10 @@ export class TeamController {
     return await this.teamService.createTeam(teamData, userId);
   }
 
+  @Throttle({ write: {} })
   @Put('/:teamId')
-  @UseGuards(AccessAuthGuard)
+  @Roles(UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async updateTeam(
     @Param('teamId') teamId: string,
     @Body() teamData: UpdateTeamRequestDto,
@@ -53,9 +62,11 @@ export class TeamController {
     return this.teamService.updateTeam(userId, teamId, teamData);
   }
 
+  @Throttle({ write: {} })
   @Delete('/:teamId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @UseGuards(AccessAuthGuard)
+  @Roles(UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async deleteTeam(
     @Param('teamId') teamId: string,
     @GetCurrentUserId() userId: string,
@@ -65,15 +76,20 @@ export class TeamController {
 
   // Members
 
+  @Throttle({ read: {} })
   @Get('/:teamId/members')
+  @Roles(UserRole.DEVELOPER, UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async getMembers(
     @Param('teamId') teamId: string,
   ): Promise<TeamMemberEntity[]> {
     return await this.teamService.getMembers(teamId);
   }
 
+  @Throttle({ write: {} })
   @Post('/:teamId/members/add-member')
-  @UseGuards(AccessAuthGuard)
+  @Roles(UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async addMember(
     @Param('teamId') teamId: string,
     @Body('userId') userId: string,
@@ -82,8 +98,10 @@ export class TeamController {
     return this.teamService.addMember(teamId, userId, reqUserId);
   }
 
+  @Throttle({ write: {} })
   @Post('/:teamId/members/remove-member')
-  @UseGuards(AccessAuthGuard)
+  @Roles(UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async removeMember(
     @Param('teamId') teamId: string,
     @Body('userId') userId: string,

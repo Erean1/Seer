@@ -14,14 +14,20 @@ import { CreateSiteRequestDto } from './dtos/create-site.request.dto';
 import { UpdateSiteRequestDto } from './dtos/update-site.request.dto';
 import { GetCurrentUserId } from 'src/infrastructure/decorators/current-user-id.decorator';
 import { AccessAuthGuard } from 'src/infrastructure/guards/access-auth.guard';
+import { Throttle } from '@nestjs/throttler';
+import { TeamRoleGuard } from 'src/infrastructure/guards/team-role.guard';
+import { Roles } from 'src/infrastructure/decorators/roles.decorator';
+import { UserRole } from '../team/entities/team-member.entity';
 
 @Controller('/:teamId/sites')
 export class SiteController {
   // add/update/delete/get site
   constructor(private readonly siteService: SiteService) {}
 
+  @Throttle({ read: {} })
   @Get(':siteId')
-  @UseGuards(AccessAuthGuard)
+  @Roles(UserRole.DEVELOPER, UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async getSite(
     @Param('teamId') teamId: string,
     @Param('siteId') siteId: string,
@@ -30,8 +36,10 @@ export class SiteController {
     return await this.siteService.getSite(teamId, userId, siteId);
   }
 
+  @Throttle({ read: {} })
   @Get()
-  @UseGuards(AccessAuthGuard)
+  @Roles(UserRole.DEVELOPER, UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async getTeamSiteList(
     @Param('teamId') teamId: string,
     @GetCurrentUserId() userId: string,
@@ -39,8 +47,10 @@ export class SiteController {
     return await this.siteService.getTeamSiteList(teamId, userId);
   }
 
+  @Throttle({ write: {} })
   @Post()
-  @UseGuards(AccessAuthGuard)
+  @Roles(UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async createSite(
     @Param('teamId') teamId: string,
     @Body() siteData: CreateSiteRequestDto,
@@ -51,8 +61,10 @@ export class SiteController {
     return await this.siteService.createSite(teamId, userId, siteData);
   }
 
+  @Throttle({ write: {} })
   @Put('/:siteId')
-  @UseGuards(AccessAuthGuard)
+  @Roles(UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async updateSite(
     @Param('teamId') teamId: string,
     @Param('siteId') siteId: string,
@@ -62,8 +74,10 @@ export class SiteController {
     return await this.siteService.updateSite(teamId, userId, siteId, siteData);
   }
 
+  @Throttle({ write: {} })
   @Delete('/:siteId')
-  @UseGuards(AccessAuthGuard)
+  @Roles(UserRole.OWNER)
+  @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async deleteSite(
     @Param('teamId') teamId: string,
     @Param('siteId') siteId: string,
