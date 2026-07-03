@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { SiteRepository } from './site.repository';
-import { SiteEntity } from './entities/site.entity';
+import { SiteEntity, SiteStatus } from './entities/site.entity';
 import { CreateSiteRequestDto } from './dtos/create-site.request.dto';
 import { UpdateSiteRequestDto } from './dtos/update-site.request.dto';
 import { TeamService } from '../team/team.service';
@@ -11,6 +11,10 @@ export class SiteService {
     private readonly siteRepository: SiteRepository,
     private readonly teamService: TeamService,
   ) {}
+
+  async getActiveSites() {
+    return this.siteRepository.getActiveSites();
+  }
 
   async getSite(
     teamId: string,
@@ -72,6 +76,23 @@ export class SiteService {
     this.teamService.isOwner(member.role);
 
     await this.siteRepository.deleteSite(siteId);
+  }
+
+  async updateCheckStatus(siteId: string, checkedDate, status, message) {
+    let siteStatus;
+    if (!status) {
+      siteStatus = SiteStatus.UNKNOWN;
+    } else if (status === 200) {
+      siteStatus = SiteStatus.UP;
+    } else {
+      siteStatus = SiteStatus.DOWN;
+    }
+
+    await this.siteRepository.updateCheckStatus(
+      siteId,
+      checkedDate,
+      siteStatus,
+    );
   }
 
   private siteExistsOnTeam(team, siteId: string) {

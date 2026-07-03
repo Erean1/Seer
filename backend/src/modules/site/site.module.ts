@@ -10,5 +10,6 @@ import { TeamModule } from '../team/team.module';
   imports: [TypeOrmModule.forFeature([SiteEntity]), TeamModule],
   controllers: [SiteController],
   providers: [SiteService, SiteRepository],
+  exports: [SiteService],
 })
 export class SiteModule {}

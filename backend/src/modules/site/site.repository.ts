@@ -1,5 +1,5 @@
 import { InjectRepository } from '@nestjs/typeorm';
-import { SiteEntity } from './entities/site.entity';
+import { SiteEntity, SiteStatus } from './entities/site.entity';
 import { Repository } from 'typeorm';
 import { CreateSiteRequestDto } from './dtos/create-site.request.dto';
 import { UpdateSiteRequestDto } from './dtos/update-site.request.dto';
@@ -12,9 +12,14 @@ export class SiteRepository {
     private readonly siteRepository: Repository<SiteEntity>,
   ) {}
 
+  async getActiveSites(): Promise<SiteEntity[]> {
+    return await this.siteRepository.find({ where: { isActive: true } });
+  }
+
   async getSite(siteId: string): Promise<SiteEntity | null> {
     return await this.siteRepository.findOne({ where: { id: siteId } });
   }
+
   async getTeamSiteList(teamId: string): Promise<SiteEntity[]> {
     return await this.siteRepository
       .createQueryBuilder('site')
@@ -41,7 +46,19 @@ export class SiteRepository {
     this.siteRepository.merge(site, siteData);
     return await this.siteRepository.save(site);
   }
+
   async deleteSite(siteId: string): Promise<void> {
     await this.siteRepository.delete(siteId);
+  }
+
+  async updateCheckStatus(
+    siteId: string,
+    checkedDate: Date,
+    status: SiteStatus,
+  ) {
+    return await this.siteRepository.update(siteId, {
+      lastCheckedAt: checkedDate,
+      status,
+    });
   }
 }

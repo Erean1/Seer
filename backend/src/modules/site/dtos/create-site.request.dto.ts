@@ -11,7 +11,6 @@ export class CreateSiteRequestDto {
   @IsNotEmpty()
   name!: string;
 
-  @IsUrl({}, { message: 'Lütfen geçerli bir URL giriniz.' })
   @IsNotEmpty()
   url!: string;
 

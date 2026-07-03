@@ -19,6 +19,8 @@ import {
   ThrottlerModule,
 } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
+import { MonitorModule } from './modules/monitor/monitor.module';
 
 @Module({
   imports: [
@@ -84,6 +86,8 @@ import { APP_GUARD } from '@nestjs/core';
     UserModule,
     TeamModule,
     SiteModule,
+    MonitorModule,
+    ScheduleModule.forRoot(),
   ],
   controllers: [AppController],
   providers: [
