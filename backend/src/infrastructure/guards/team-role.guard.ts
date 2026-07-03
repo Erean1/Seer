@@ -9,6 +9,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { TeamService } from 'src/modules/team/team.service';
+import { ICurrentUser } from '../interfaces/current-user.interface';
 
 @Injectable()
 export class TeamRoleGuard implements CanActivate {
@@ -19,7 +20,7 @@ export class TeamRoleGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const ctx = context.switchToHttp();
     const request = ctx.getRequest<Request>();
-    const user = request.user;
+    const user = request.user as ICurrentUser;
     const teamId = request.params.teamId;
 
     if (!user) {
@@ -33,7 +34,6 @@ export class TeamRoleGuard implements CanActivate {
     if (!roles || roles.length === 0) {
       return true;
     }
-
     const isMember = await this.teamService.isMember(
       teamId as string,
       user?.id,

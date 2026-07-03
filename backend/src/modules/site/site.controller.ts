@@ -56,8 +56,6 @@ export class SiteController {
     @Body() siteData: CreateSiteRequestDto,
     @GetCurrentUserId() userId: string,
   ): Promise<SiteEntity | null> {
-    console.log('Geldi', siteData);
-
     return await this.siteService.createSite(teamId, userId, siteData);
   }
 
