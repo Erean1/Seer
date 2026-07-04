@@ -1,5 +1,5 @@
 import { InjectRepository } from '@nestjs/typeorm';
-import { SiteEntity, SiteStatus } from './entities/site.entity';
+import { SiteEntity } from './entities/site.entity';
 import { Repository } from 'typeorm';
 import { CreateSiteRequestDto } from './dtos/create-site.request.dto';
 import { UpdateSiteRequestDto } from './dtos/update-site.request.dto';
@@ -49,16 +49,5 @@ export class SiteRepository {
 
   async deleteSite(siteId: string): Promise<void> {
     await this.siteRepository.delete(siteId);
-  }
-
-  async updateCheckStatus(
-    siteId: string,
-    checkedDate: Date,
-    status: SiteStatus,
-  ) {
-    return await this.siteRepository.update(siteId, {
-      lastCheckedAt: checkedDate,
-      status,
-    });
   }
 }

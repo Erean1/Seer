@@ -1,3 +1,4 @@
+import { SiteLogEntity } from 'src/modules/site-log/entities/site-log.entity';
 import { TeamEntity } from 'src/modules/team/entities/team.entity';
 import {
   Entity,
@@ -7,13 +8,8 @@ import {
   JoinColumn,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
-
-export enum SiteStatus {
-  UP = 'UP',
-  DOWN = 'DOWN',
-  UNKNOWN = 'UNKNOWN',
-}
 
 @Entity('sites')
 export class SiteEntity {
@@ -22,6 +18,9 @@ export class SiteEntity {
 
   @Column()
   name!: string;
+
+  @Column({ name: 'team_id' })
+  team_id!: string;
 
   @Column()
   url!: string;
@@ -32,14 +31,8 @@ export class SiteEntity {
   @Column({ name: 'is_active', default: true })
   isActive!: boolean;
 
-  @Column({ type: 'enum', enum: SiteStatus, default: SiteStatus.UNKNOWN })
-  status!: SiteStatus;
-
   @Column({ name: 'timeout', default: 5000 })
   timeout!: number;
-
-  @Column({ name: 'last_checked_at', nullable: true })
-  lastCheckedAt!: Date;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
@@ -51,4 +44,9 @@ export class SiteEntity {
   @ManyToOne(() => TeamEntity, (team) => team.sites, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'team_id' })
   team!: TeamEntity;
+
+  @OneToMany(() => SiteLogEntity, (siteLog) => siteLog.site, {
+    onDelete: 'CASCADE',
+  })
+  siteLogs!: SiteLogEntity[];
 }

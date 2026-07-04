@@ -19,6 +19,12 @@ export class TeamMemberEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
+  @Column({ name: 'user_id' })
+  userId!: string;
+
+  @Column({ name: 'team_id' })
+  teamId!: string;
+
   @Column({ type: 'enum', enum: UserRole, default: UserRole.DEVELOPER })
   role!: UserRole;
 

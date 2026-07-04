@@ -3,35 +3,53 @@ import { SiteService } from '../site/site.service';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import axios from 'axios';
 import { AxiosError } from 'axios';
+import { SiteLogService } from '../site-log/site-log.service';
+import { SiteStatus } from '../site-log/entities/site-log.entity';
 @Injectable()
 export class MonitorService {
-  constructor(private readonly siteService: SiteService) {}
+  constructor(
+    private readonly siteService: SiteService,
+    private readonly siteLogService: SiteLogService,
+  ) {}
 
   @Cron(CronExpression.EVERY_MINUTE)
   async handleMonitor() {
     const sites = await this.siteService.getActiveSites();
 
-    const sitesForPing = sites.filter((site) => site.lastCheckedAt == null);
-
-    sitesForPing.push(
-      ...sites.filter((site) => {
-        if (site.lastCheckedAt != null) {
-          const now = Date.now();
-          return now - site.lastCheckedAt.getTime() > site.checkInterval;
+    const sitesForPing = await Promise.all(
+      sites.map(async (site) => {
+        const siteHasLog = await this.siteLogService.getLastLog(site.id);
+        if (!siteHasLog) {
+          return { id: site.id, url: site.url };
+        }
+        if (siteHasLog) {
+          const now = new Date(Date.now());
+          if (
+            now.getTime() - siteHasLog.createdAt.getTime() >=
+            site.checkInterval
+          ) {
+            console.log('giriyor');
+            return { id: site.id, url: site.url };
+          }
         }
       }),
     );
 
-    await Promise.all(
+    await Promise.allSettled(
       sitesForPing.map(async (site) => {
-        const response = await this.makeRequest(site.url);
-        const checkedDate = new Date(Date.now());
-        return await this.siteService.updateCheckStatus(
-          site.id,
-          checkedDate,
-          response.statusCode,
-          response.message,
-        );
+        const requestStart = new Date(Date.now());
+
+        const response = await this.makeRequest(site?.url as string);
+        const responseTime =
+          new Date(Date.now()).getTime() - requestStart.getTime();
+
+        await this.siteLogService.create({
+          siteId: site?.id as string,
+          status: response.status,
+          statusCode: response.statusCode,
+          responseTime,
+          message: response.message,
+        });
       }),
     );
   }
@@ -42,6 +60,7 @@ export class MonitorService {
 
       return {
         url,
+        status: SiteStatus.UP,
         statusCode: res.status,
         message: 'Her şey okey!',
       };
@@ -54,6 +73,7 @@ export class MonitorService {
         if (errorCode === 'ENOTFOUND' || errorCode === 'ERR_INVALID_URL') {
           return {
             url,
+            status: SiteStatus.UNKNOWN,
             statusCode: 0,
             message: 'Geçersiz adres veya DNS bulunamadı',
           };
@@ -65,13 +85,19 @@ export class MonitorService {
           (statusCode >= 500 && statusCode <= 599)
         ) {
           if (axiosError.status) statusCode = axiosError.status;
-          return { url, statusCode, message: 'Sunucu Kapalı' };
+          return {
+            url,
+            status: SiteStatus.DOWN,
+            statusCode,
+            message: 'Sunucu Kapalı',
+          };
         }
 
         if (axiosError.status) statusCode = axiosError.status;
 
         return {
           url,
+          status: SiteStatus.UP,
           statusCode,
           message: 'Site ayakta ama bir şeyler yanlış gitti',
         };
@@ -79,6 +105,7 @@ export class MonitorService {
 
       return {
         url,
+        status: SiteStatus.DOWN,
         statusCode: 0,
         error: (err as Error).message,
       };
