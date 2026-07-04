@@ -21,6 +21,8 @@ import {
 import { APP_GUARD } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { MonitorModule } from './modules/monitor/monitor.module';
+import { SiteLogModule } from './modules/site-log/site-log.module';
+import { SiteLogEntity } from './modules/site-log/entities/site-log.entity';
 
 @Module({
   imports: [
@@ -36,7 +38,13 @@ import { MonitorModule } from './modules/monitor/monitor.module';
           username: configService.get<string>('DB_USERNAME'),
           password: configService.get<string>('DB_PASSWORD'),
           database: configService.get<string>('DB_NAME'),
-          entities: [UserEntity, TeamEntity, TeamMemberEntity, SiteEntity],
+          entities: [
+            UserEntity,
+            TeamEntity,
+            TeamMemberEntity,
+            SiteEntity,
+            SiteLogEntity,
+          ],
           synchronize: true,
         };
       },
@@ -88,6 +96,7 @@ import { MonitorModule } from './modules/monitor/monitor.module';
     SiteModule,
     MonitorModule,
     ScheduleModule.forRoot(),
+    SiteLogModule,
   ],
   controllers: [AppController],
   providers: [

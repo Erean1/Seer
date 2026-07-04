@@ -19,7 +19,7 @@ import { TeamRoleGuard } from 'src/infrastructure/guards/team-role.guard';
 import { Roles } from 'src/infrastructure/decorators/roles.decorator';
 import { UserRole } from '../team/entities/team-member.entity';
 
-@Controller('/:teamId/sites')
+@Controller('/teams/:teamId/sites')
 export class SiteController {
   // add/update/delete/get site
   constructor(private readonly siteService: SiteService) {}
