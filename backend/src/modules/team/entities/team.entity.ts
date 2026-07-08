@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { TeamMemberEntity } from './team-member.entity';
 import { SiteEntity } from 'src/modules/site/entities/site.entity';
+import { NotificationEntity } from 'src/modules/notifications/entities/notification.entity';
 
 @Entity('teams')
 export class TeamEntity {
@@ -33,6 +34,9 @@ export class TeamEntity {
 
   @OneToMany(() => SiteEntity, (site) => site.team)
   sites!: SiteEntity[];
+
+  @OneToMany(() => NotificationEntity, (notification) => notification.team)
+  notifications!: NotificationEntity[];
 
   @BeforeInsert()
   generateSlug() {

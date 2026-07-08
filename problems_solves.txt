@@ -1,0 +1,4 @@
+Problem1    -> Auth Service içinde createUser ve sendNotification çağırıyordum eğer biri patlarsa diğeri rollback olsun istiyorum 
+Solve1      -> Teorik Çözüm: Ben @InjectRepository yaptığım için her biri kendi içinde dataSourceden entitymanageri alıyor ve hepsi kendine özel oluyor amacım bir entityManager çağırıp
+                bu entitymanager içine hepsini koyup biri başarısız olursa commit etmemek amaçlıcam bu yüzden bir tane servis yaratıcam bu servisin içinden datasourceden entitymanager alıp
+                asyncLocalStorageye koyacağım eğer daha önceden bir entitymanager varsa bunu kullan yoksa yenisini al diyeceğim 

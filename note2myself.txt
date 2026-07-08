@@ -4,3 +4,5 @@
   gömemem o yüzden sadece type diyorum js e gömme diyorum
 - useFactory imports bu modül lazım bunu bekle der inject onun içindeki servisi ekler sonra factory fonksiyonunu kullanırsın
 
+- Site Status Down olunca sürekli bildirim düşüyor bunu çöz
+- Takım katılımları için canlı bildirim yap

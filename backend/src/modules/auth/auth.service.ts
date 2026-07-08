@@ -12,18 +12,18 @@ import {
 import { UserService } from '../user/user.service';
 import { RegisterRequestDto } from './dtos/register.request.dto';
 import bcrypt from 'bcrypt';
-import { MailerService } from '@nestjs-modules/mailer';
 import { LoginRequestDto } from './dtos/login.request.dto';
 import { TokenService } from './token.service';
 import { UserEntity } from '../user/entities/user.entity';
 import { LoginResponseDto } from './dtos/login.response.dto';
 import { RegisterResponseDto } from './dtos/register.response.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 @Injectable()
 export class AuthService {
   constructor(
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
-    private readonly mailerService: MailerService,
+    private readonly notificationsService: NotificationsService,
     private readonly tokenService: TokenService,
   ) {}
   // Register
@@ -40,16 +40,18 @@ export class AuthService {
         email: registerDto.email,
         username: registerDto.username,
         passwordHash: hashedPw,
+        phone: registerDto.phone,
       });
     } catch (err) {
       throw new InternalServerErrorException('Kullanıcı Oluşturulamadı');
     }
 
-    await this.mailerService.sendMail({
-      to: registerDto.email,
-      subject: 'Welcome Seer <3',
-      text: `Hesabınızı onaylamak için http://localhost:3000/api/v1/auth/verifyUser?email=${registerDto.email} tıklayın.`,
-    });
+    await this.notificationsService.sendNotification(
+      ['email'],
+      [{ entityName: 'user', entityId: user.id }],
+      'Registered Successfully!',
+      `Hesabınızı onaylamak için http://localhost:3000/api/v1/auth/verifyUser?email=${registerDto.email} tıklayın.`,
+    );
     return { user };
   }
 

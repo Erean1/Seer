@@ -23,6 +23,9 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { MonitorModule } from './modules/monitor/monitor.module';
 import { SiteLogModule } from './modules/site-log/site-log.module';
 import { SiteLogEntity } from './modules/site-log/entities/site-log.entity';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { NotificationEntity } from './modules/notifications/entities/notification.entity';
+import { NotificationSettingsEntity } from './modules/notifications/entities/notification-settings.entity';
 
 @Module({
   imports: [
@@ -44,6 +47,8 @@ import { SiteLogEntity } from './modules/site-log/entities/site-log.entity';
             TeamMemberEntity,
             SiteEntity,
             SiteLogEntity,
+            NotificationEntity,
+            NotificationSettingsEntity,
           ],
           synchronize: true,
         };
@@ -97,6 +102,7 @@ import { SiteLogEntity } from './modules/site-log/entities/site-log.entity';
     MonitorModule,
     ScheduleModule.forRoot(),
     SiteLogModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [
