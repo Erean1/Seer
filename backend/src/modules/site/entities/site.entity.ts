@@ -1,3 +1,4 @@
+import { NotificationEntity } from 'src/modules/notifications/entities/notification.entity';
 import { SiteLogEntity } from 'src/modules/site-log/entities/site-log.entity';
 import { TeamEntity } from 'src/modules/team/entities/team.entity';
 import {
@@ -49,4 +50,7 @@ export class SiteEntity {
     onDelete: 'CASCADE',
   })
   siteLogs!: SiteLogEntity[];
+
+  @OneToMany(() => NotificationEntity, (notification) => notification.site)
+  notifications!: NotificationEntity[];
 }

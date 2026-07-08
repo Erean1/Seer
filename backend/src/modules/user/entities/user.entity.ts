@@ -1,3 +1,4 @@
+import { NotificationEntity } from 'src/modules/notifications/entities/notification.entity';
 import { TeamMemberEntity } from 'src/modules/team/entities/team-member.entity';
 import {
   Column,
@@ -21,6 +22,9 @@ export class UserEntity {
 
   @Column({ name: 'password_hash' })
   passwordHash!: string;
+
+  @Column({ name: 'phone' })
+  phone!: string;
 
   @Column({ name: 'refresh_token_hash', nullable: true })
   refreshTokenHash!: string;
@@ -56,4 +60,7 @@ export class UserEntity {
   // İlişkiler
   @OneToMany(() => TeamMemberEntity, (member) => member.user)
   memberships!: TeamMemberEntity[];
+
+  @OneToMany(() => NotificationEntity, (notification) => notification.user)
+  notifications!: NotificationEntity[];
 }

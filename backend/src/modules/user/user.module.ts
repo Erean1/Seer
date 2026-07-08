@@ -8,11 +8,13 @@ import { ProfileService } from './profile.service';
 import { AuthModule } from '../auth/auth.module';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
     forwardRef(() => AuthModule),
     TypeOrmModule.forFeature([UserEntity]),
+    forwardRef(() => NotificationsModule),
   ],
   providers: [
     UserService,

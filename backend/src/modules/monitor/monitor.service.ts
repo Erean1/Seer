@@ -5,11 +5,13 @@ import axios from 'axios';
 import { AxiosError } from 'axios';
 import { SiteLogService } from '../site-log/site-log.service';
 import { SiteStatus } from '../site-log/entities/site-log.entity';
+import { NotificationsService } from '../notifications/notifications.service';
 @Injectable()
 export class MonitorService {
   constructor(
     private readonly siteService: SiteService,
     private readonly siteLogService: SiteLogService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   @Cron(CronExpression.EVERY_MINUTE)
@@ -34,17 +36,22 @@ export class MonitorService {
         }
       }),
     );
-
     await Promise.allSettled(
       sitesForPing.map(async (site) => {
         const requestStart = new Date(Date.now());
 
-        const response = await this.makeRequest(site?.url as string);
+        const response = await this.makeRequest(site!.url);
         const responseTime =
           new Date(Date.now()).getTime() - requestStart.getTime();
-
+        if (response.status === SiteStatus.DOWN) {
+          await this.notificationsService.create({
+            siteId: site!.id,
+            message: 'Your site status is down',
+            title: 'Site Status',
+          });
+        }
         await this.siteLogService.create({
-          siteId: site?.id as string,
+          siteId: site!.id,
           status: response.status,
           statusCode: response.statusCode,
           responseTime,

@@ -1,5 +1,7 @@
 import {
   BadRequestException,
+  forwardRef,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -7,12 +9,16 @@ import { CreateUserDto } from './dtos/create-user.dto';
 import { UserRepository } from './user.repository';
 import bcrypt from 'bcrypt';
 import { MailerService } from '@nestjs-modules/mailer';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly mailService: MailerService,
+
+    @Inject(forwardRef(() => NotificationsService))
+    private readonly notificationsService: NotificationsService,
   ) {}
   async getUser(userId: string) {
     return this.userRepository.getUser(userId);
