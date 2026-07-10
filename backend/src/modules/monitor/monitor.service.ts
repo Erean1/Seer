@@ -30,7 +30,6 @@ export class MonitorService {
             now.getTime() - siteHasLog.createdAt.getTime() >=
             site.checkInterval
           ) {
-            console.log('giriyor');
             return { id: site.id, url: site.url };
           }
         }

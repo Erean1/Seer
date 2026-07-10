@@ -12,10 +12,6 @@ import { NotificationSettingsRepository } from './notification-settings.reposito
 import { CreateNotificationDto } from './dtos/create-notification.dto';
 import { NotificationRepository } from './notification.repository';
 import { UserEntity } from '../user/entities/user.entity';
-import { TeamEntity } from '../team/entities/team.entity';
-import { SiteEntity } from '../site/entities/site.entity';
-import { TeamService } from '../team/team.service';
-import { SiteService } from '../site/site.service';
 @Injectable()
 export class NotificationsService {
   constructor(
@@ -48,11 +44,10 @@ export class NotificationsService {
         userId: entity.entityName === 'user' ? entity.entityId : undefined,
         teamId: entity.entityName === 'team' ? entity.entityId : undefined,
         siteId: entity.entityName === 'site' ? entity.entityId : undefined,
-      } as CreateNotificationDto);
+      });
     }
     if (user) {
       for (const serviceName of serviceNames) {
-        console.log(user);
         if (serviceName === 'email') {
           await this.mailService.sendMail({
             to: user.email,

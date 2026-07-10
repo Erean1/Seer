@@ -23,6 +23,14 @@ services:
     env_file: ./backend/.env.dev
     volumes:
       - ./backend/uploads:/app/uploads
+    develop:
+      watch:
+        - action: sync
+          path: ./backend
+          target: /app
+          ignore:
+            - node_modules/
+            - dist/
     networks:
       - seer_network
     depends_on:

@@ -18,6 +18,7 @@ import { UserEntity } from '../user/entities/user.entity';
 import { LoginResponseDto } from './dtos/login.response.dto';
 import { RegisterResponseDto } from './dtos/register.response.dto';
 import { NotificationsService } from '../notifications/notifications.service';
+import { DbTransactionService } from '../db-transaction/db-transaction.service';
 @Injectable()
 export class AuthService {
   constructor(
@@ -25,34 +26,34 @@ export class AuthService {
     private readonly userService: UserService,
     private readonly notificationsService: NotificationsService,
     private readonly tokenService: TokenService,
+    private readonly uow: DbTransactionService,
   ) {}
   // Register
-  async register(
-    registerDto: RegisterRequestDto,
-  ): Promise<RegisterResponseDto> {
+  async register(registerDto: RegisterRequestDto) {
     await this.validateUserRegister(registerDto);
 
     const hashedPw = await bcrypt.hash(registerDto.password, 10);
 
-    let user: UserEntity;
     try {
-      user = await this.userService.createUser({
-        email: registerDto.email,
-        username: registerDto.username,
-        passwordHash: hashedPw,
-        phone: registerDto.phone,
+      const createdUser = await this.uow.transactional(async () => {
+        const newUser = await this.userService.createUser({
+          email: registerDto.email,
+          username: registerDto.username,
+          passwordHash: hashedPw,
+          phone: registerDto.phone,
+        });
+        await this.notificationsService.sendNotification(
+          ['email'],
+          [{ entityName: 'user', entityId: newUser.id }],
+          'Registered Successfully!',
+          `Hesabınızı onaylamak için http://localhost:3000/api/v1/auth/verifyUser?email=${registerDto.email} tıklayın.`,
+        );
+        return newUser;
       });
+      return createdUser;
     } catch (err) {
       throw new InternalServerErrorException('Kullanıcı Oluşturulamadı');
     }
-
-    await this.notificationsService.sendNotification(
-      ['email'],
-      [{ entityName: 'user', entityId: user.id }],
-      'Registered Successfully!',
-      `Hesabınızı onaylamak için http://localhost:3000/api/v1/auth/verifyUser?email=${registerDto.email} tıklayın.`,
-    );
-    return { user };
   }
 
   private async validateUserRegister(registerData: RegisterRequestDto) {

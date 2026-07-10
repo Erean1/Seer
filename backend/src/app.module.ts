@@ -26,6 +26,7 @@ import { SiteLogEntity } from './modules/site-log/entities/site-log.entity';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { NotificationEntity } from './modules/notifications/entities/notification.entity';
 import { NotificationSettingsEntity } from './modules/notifications/entities/notification-settings.entity';
+import { DbTransactionModule } from './modules/db-transaction/db-transaction.module';
 
 @Module({
   imports: [
@@ -103,6 +104,7 @@ import { NotificationSettingsEntity } from './modules/notifications/entities/not
     ScheduleModule.forRoot(),
     SiteLogModule,
     NotificationsModule,
+    DbTransactionModule,
   ],
   controllers: [AppController],
   providers: [
