@@ -11,7 +11,6 @@ export class TwilioService {
     );
   }
   async sendSms(to: string, message: string) {
-    console.log('girdi');
     const from = this.configService.get<string>('TWILIO_PHONE_NUMBER');
     return await this.twilioClient.messages.create({
       body: message,
