@@ -6,3 +6,6 @@
 
 - Site Status Down olunca sürekli bildirim düşüyor bunu çöz
 - Takım katılımları için canlı bildirim yap
+
+
+-> backend register status null geliyor

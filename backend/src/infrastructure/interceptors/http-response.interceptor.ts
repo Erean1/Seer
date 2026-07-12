@@ -20,10 +20,11 @@ export class TransformHttpResponseInterceptor<T> implements NestInterceptor<
     next: CallHandler<T>,
   ): Observable<ApiResponse<T>> {
     const req: Request = context.switchToHttp().getRequest();
+    const res: Response = context.switchToHttp().getResponse();
     return next.handle().pipe(
       map(
         (data: T): ApiResponse<T> => ({
-          status: req.statusCode,
+          status: res.statusCode,
           success: true,
           ip: req.ip,
           url: req.url,
