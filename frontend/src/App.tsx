@@ -1,16 +1,18 @@
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { AuthPage } from "./features/auth";
-import { AuthProvider } from "./features/auth/context/auth.context";
 import WelcomePage from "./features/welcome";
+import Navbar from "./shared/components/navbar";
 
 const App = () => {
+  const location = useLocation();
   return (
-    <AuthProvider>
+    <>
+      {location.pathname !== "/login" && <Navbar />}
       <Routes>
         <Route path="/" element={<WelcomePage />} />
         <Route path="/login" element={<AuthPage />} />
       </Routes>
-    </AuthProvider>
+    </>
   );
 };
 
