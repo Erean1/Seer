@@ -10,6 +10,9 @@ export const AuthPage: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
+    if (location.state?.forRegister) {
+      setView("register")
+    }
     if (location.state?.fromRegister) {
       setView("login");
 
