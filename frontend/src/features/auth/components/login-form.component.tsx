@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { ILoginFormInputs } from "../types/login-form.inputs";
 import { loginRequest } from "../api/login.api";
@@ -7,18 +7,31 @@ import { useNavigate } from "react-router-dom";
 
 export const LoginForm: React.FC = () => {
   const { saveUser } = useAuth();
+  const [errorMessage, setErrorMessage] = useState<string>("");
   const navigate = useNavigate();
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<ILoginFormInputs>({
-    mode: "onTouched", // Kullanıcı alandan ayrıldığında validasyonu tetikler
+    mode: "onTouched",
   });
 
   const onSubmit = async (data: ILoginFormInputs) => {
+    setErrorMessage(""); // Önceki hatayı temizle
+
     const res = await loginRequest(data);
-    if (res.success == true) {
+
+    if (res.status === 401) {
+      // 400 hatası durumunda errorMessage'i güncelle
+      setErrorMessage(
+        res.detail || "Geçersiz e-posta veya şifre. Lütfen tekrar deneyin.",
+      );
+      return;
+    }
+
+    if (res.success === true) {
       saveUser(res.data.user);
       navigate("/");
     }
@@ -31,6 +44,16 @@ export const LoginForm: React.FC = () => {
       </h2>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* HATA MESAJI */}
+        {errorMessage && (
+          <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-600 text-sm animate-shake">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">❌</span>
+              <span>{errorMessage}</span>
+            </div>
+          </div>
+        )}
+
         {/* EMAIL */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -63,7 +86,10 @@ export const LoginForm: React.FC = () => {
             <label className="block text-sm font-medium text-gray-700">
               Şifre
             </label>
-            <a href="#forgot" className="text-xs text-blue-600 hover:underline">
+            <a
+              href="/forgot-password"
+              className="text-xs text-blue-600 hover:underline"
+            >
               Şifremi Unuttum
             </a>
           </div>
@@ -102,3 +128,5 @@ export const LoginForm: React.FC = () => {
     </div>
   );
 };
+
+export default LoginForm;
