@@ -3,6 +3,7 @@ import { TeamEntity } from './entities/team.entity';
 import { CreateTeamRequestDto } from './dtos/create-team.request.dto';
 import { FindOptionsRelations, Repository } from 'typeorm';
 import { Injectable } from '@nestjs/common';
+import { DataSource } from 'typeorm/browser';
 
 @Injectable()
 export class TeamRepository {
@@ -24,14 +25,12 @@ export class TeamRepository {
     return await this.teamRepository.find({});
   }
 
-  async getTeam<TRelations extends FindOptionsRelations<TeamEntity>>(
-    teamId: string,
-    relations?: TRelations,
-  ): Promise<TeamEntity | null> {
-    return await this.teamRepository.findOne({
-      where: { id: teamId },
-      relations: relations ?? {},
-    });
+  async getTeam(teamId: string): Promise<TeamEntity | null> {
+    const team = await this.teamRepository
+      .createQueryBuilder('team')
+      .where('team.id = :teamId', { teamId })
+      .getOne();
+    return team;
   }
 
   async createTeam(teamData: CreateTeamRequestDto): Promise<TeamEntity> {

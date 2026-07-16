@@ -21,7 +21,8 @@ export class TeamService {
   }
 
   async getTeam(teamId: string): Promise<TeamEntity | null> {
-    return await this.teamRepository.getTeam(teamId);
+    const team = await this.teamRepository.getTeam(teamId);
+    return team;
   }
 
   async createTeam(

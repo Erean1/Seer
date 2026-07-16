@@ -25,6 +25,7 @@ export class RefreshTokenStrategy extends PassportStrategy(
     });
   }
   async validate(req: Request, payload: { sub: string }) {
+    console.log("Geldi")
     const token = req.signedCookies.refreshToken as string;
     const user = await this.userService.findById(payload.sub);
     if (!user) {

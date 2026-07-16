@@ -10,7 +10,6 @@ export class SiteLogController {
   getUptimePercentage(@Param('siteId') siteId: string) {
     return this.siteLogService.getUptimePercentage(siteId);
   }
-  @Throttle({ read: {} })
   @Get()
   getLogs(@Param('siteId') siteId: string, @Query('period') period: string) {
     return this.siteLogService.getLogs(siteId, period);

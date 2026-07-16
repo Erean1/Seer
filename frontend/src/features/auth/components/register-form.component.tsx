@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { IRegisterFormInputs } from "../types/register-form.inputs";
 import { registerRequest } from "../api/register.api";
@@ -7,24 +7,71 @@ import { useNavigate } from "react-router-dom";
 
 export const RegisterForm: React.FC = () => {
   const navigate = useNavigate();
+  const [errorMessage, setErrorMessage] = useState<string>("");
+
   const {
     register,
     handleSubmit,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<IRegisterFormInputs>({
-    mode: "onTouched", // Kullanıcı alandan ayrıldığında validasyonu tetikler
+    mode: "onTouched",
   });
 
   // Şifre eşleşmesini kontrol etmek için password alanını izliyoruz
   const password = watch("password");
 
   const onSubmit = async (data: IRegisterFormInputs) => {
-    const res: AxiosResponse = await registerRequest(data);
-    if (res.status === 201) {
-      navigate("/login", {
-        state: { fromRegister: true },
-      });
+    setErrorMessage(""); // Önceki hatayı temizle
+
+    try {
+      const res: AxiosResponse = await registerRequest(data);
+
+      if (res.status === 201) {
+        navigate("/login", {
+          state: { fromRegister: true },
+        });
+      } else if (res.status === 401) {
+        // 401 hatası durumunda errorMessage'i güncelle
+        setErrorMessage(
+          res.data?.detail || "Yetkisiz erişim. Lütfen tekrar deneyin.",
+        );
+      } else if (res.status === 400) {
+        setErrorMessage(
+          res.data?.detail || "Geçersiz bilgiler. Lütfen kontrol edin.",
+        );
+      } else if (res.status === 409) {
+        setErrorMessage(
+          res.data?.detail ||
+            "Bu e-posta veya kullanıcı adı zaten kullanılıyor.",
+        );
+      } else {
+        setErrorMessage(
+          res.data?.detail || "Kayıt işlemi başarısız. Lütfen tekrar deneyin.",
+        );
+      }
+    } catch (error: any) {
+      // Axios hatası yakalama
+      if (error.response?.status === 401) {
+        setErrorMessage(
+          error.response?.data?.detail ||
+            "Yetkisiz erişim. Lütfen tekrar deneyin.",
+        );
+      } else if (error.response?.status === 400) {
+        setErrorMessage(
+          error.response?.data?.detail ||
+            "Geçersiz bilgiler. Lütfen kontrol edin.",
+        );
+      } else if (error.response?.status === 409) {
+        setErrorMessage(
+          error.response?.data?.detail ||
+            "Bu e-posta veya kullanıcı adı zaten kullanılıyor.",
+        );
+      } else {
+        setErrorMessage(
+          error.message || "Bir hata oluştu. Lütfen tekrar deneyin.",
+        );
+      }
     }
   };
 
@@ -35,6 +82,16 @@ export const RegisterForm: React.FC = () => {
       </h2>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* HATA MESAJI */}
+        {errorMessage && (
+          <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-600 text-sm animate-shake">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">❌</span>
+              <span>{errorMessage}</span>
+            </div>
+          </div>
+        )}
+
         {/* USERNAME */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -47,6 +104,7 @@ export const RegisterForm: React.FC = () => {
                 ? "border-red-500 focus:ring-red-200"
                 : "border-gray-300 focus:ring-blue-200"
             }`}
+            placeholder="kullanici_adi"
             {...register("username", {
               required: "Kullanıcı adı zorunludur.",
               minLength: { value: 3, message: "En az 3 karakter olmalıdır." },
@@ -71,6 +129,7 @@ export const RegisterForm: React.FC = () => {
                 ? "border-red-500 focus:ring-red-200"
                 : "border-gray-300 focus:ring-blue-200"
             }`}
+            placeholder="ornek@eposta.com"
             {...register("email", {
               required: "E-posta adresi zorunludur.",
               pattern: {
@@ -96,6 +155,7 @@ export const RegisterForm: React.FC = () => {
                 ? "border-red-500 focus:ring-red-200"
                 : "border-gray-300 focus:ring-blue-200"
             }`}
+            placeholder="••••••••"
             {...register("password", {
               required: "Şifre zorunludur.",
               minLength: {
@@ -123,6 +183,7 @@ export const RegisterForm: React.FC = () => {
                 ? "border-red-500 focus:ring-red-200"
                 : "border-gray-300 focus:ring-blue-200"
             }`}
+            placeholder="••••••••"
             {...register("confirmPassword", {
               required: "Şifre tekrarı zorunludur.",
               validate: (value) =>
@@ -148,8 +209,13 @@ export const RegisterForm: React.FC = () => {
                 ? "border-red-500 focus:ring-red-200"
                 : "border-gray-300 focus:ring-blue-200"
             }`}
+            placeholder="+90 555 123 4567"
             {...register("phone", {
               required: "Telefon numarası zorunludur.",
+              pattern: {
+                value: /^[0-9+\-\s()]{10,}$/,
+                message: "Geçerli bir telefon numarası giriniz.",
+              },
             })}
           />
           {errors.phone && (
@@ -165,7 +231,34 @@ export const RegisterForm: React.FC = () => {
         >
           {isSubmitting ? "Kaydediliyor..." : "Kayıt Ol"}
         </button>
+
+        {/* Zaten hesabı var mı? */}
+        <div className="text-center mt-4">
+          <p className="text-sm text-gray-600">
+            Zaten hesabınız var mı?{" "}
+            <a
+              href="/login"
+              className="text-blue-600 hover:underline font-medium"
+            >
+              Giriş Yap
+            </a>
+          </p>
+        </div>
       </form>
+
+      {/* Animasyon CSS */}
+      <style>{`
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+          20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+          animation: shake 0.5s ease-in-out;
+        }
+      `}</style>
     </div>
   );
 };
+
+export default RegisterForm;

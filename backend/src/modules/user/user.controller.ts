@@ -69,8 +69,9 @@ export class UserController {
     @Body('resetOtp') otpCode: string,
     @Body('password') password: string,
     @Body('confirmPassword') confirmPassword: string,
-    @Query('email') email: string,
+    @Body('email') email: string,
   ) {
+    console.log(otpCode, password, confirmPassword, email);
     return await this.userService.resetPassword(
       otpCode,
       email,
