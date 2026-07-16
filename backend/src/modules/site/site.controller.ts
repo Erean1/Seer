@@ -24,7 +24,6 @@ export class SiteController {
   // add/update/delete/get site
   constructor(private readonly siteService: SiteService) {}
 
-  @Throttle({ read: {} })
   @Get(':siteId')
   @Roles(UserRole.DEVELOPER, UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
@@ -36,7 +35,6 @@ export class SiteController {
     return await this.siteService.getSite(teamId, userId, siteId);
   }
 
-  @Throttle({ read: {} })
   @Get()
   @Roles(UserRole.DEVELOPER, UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
@@ -47,7 +45,6 @@ export class SiteController {
     return await this.siteService.getTeamSiteList(teamId, userId);
   }
 
-  @Throttle({ write: {} })
   @Post()
   @Roles(UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
@@ -59,7 +56,6 @@ export class SiteController {
     return await this.siteService.createSite(teamId, userId, siteData);
   }
 
-  @Throttle({ write: {} })
   @Put('/:siteId')
   @Roles(UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
@@ -72,7 +68,6 @@ export class SiteController {
     return await this.siteService.updateSite(teamId, userId, siteId, siteData);
   }
 
-  @Throttle({ write: {} })
   @Delete('/:siteId')
   @Roles(UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)

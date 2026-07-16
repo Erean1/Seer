@@ -79,21 +79,6 @@ import { DbTransactionModule } from './modules/db-transaction/db-transaction.mod
           ttl: minutes(1),
           limit: 1000,
         },
-        {
-          name: 'auth',
-          ttl: hours(1),
-          limit: 10,
-        },
-        {
-          name: 'read',
-          ttl: minutes(30),
-          limit: 30,
-        },
-        {
-          name: 'write',
-          ttl: minutes(1),
-          limit: 10,
-        },
       ],
     }),
     AuthModule,

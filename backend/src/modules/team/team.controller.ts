@@ -25,14 +25,12 @@ import { Roles } from 'src/infrastructure/decorators/roles.decorator';
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
-  @Throttle({ read: {} })
   @Get()
   @UseGuards(AccessAuthGuard)
   async getMyTeams(@GetCurrentUserId() userId: string): Promise<TeamEntity[]> {
     return this.teamService.getMyTeams(userId);
   }
 
-  @Throttle({ read: {} })
   @Get('/:teamId')
   @Roles(UserRole.DEVELOPER, UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
@@ -40,7 +38,6 @@ export class TeamController {
     return await this.teamService.getTeam(teamId);
   }
 
-  @Throttle({ write: {} })
   @Post()
   @UseGuards(AccessAuthGuard)
   async createTeam(
@@ -50,7 +47,6 @@ export class TeamController {
     return await this.teamService.createTeam(teamData, userId);
   }
 
-  @Throttle({ write: {} })
   @Put('/:teamId')
   @Roles(UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
@@ -62,7 +58,6 @@ export class TeamController {
     return this.teamService.updateTeam(userId, teamId, teamData);
   }
 
-  @Throttle({ write: {} })
   @Delete('/:teamId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.OWNER)
@@ -71,12 +66,12 @@ export class TeamController {
     @Param('teamId') teamId: string,
     @GetCurrentUserId() userId: string,
   ): Promise<void> {
+    console.log(userId, teamId);
     await this.teamService.deleteTeam(userId, teamId);
   }
 
   // Members
 
-  @Throttle({ read: {} })
   @Get('/:teamId/members')
   @Roles(UserRole.DEVELOPER, UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
@@ -86,8 +81,7 @@ export class TeamController {
     return await this.teamService.getMembers(teamId);
   }
 
-  @Throttle({ write: {} })
-  @Post('/:teamId/members/add-member')
+  @Post('/:teamId/members')
   @Roles(UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async addMember(
@@ -98,8 +92,7 @@ export class TeamController {
     return this.teamService.addMember(teamId, userId, reqUserId);
   }
 
-  @Throttle({ write: {} })
-  @Post('/:teamId/members/remove-member')
+  @Delete('/:teamId/members/')
   @Roles(UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
   async removeMember(
