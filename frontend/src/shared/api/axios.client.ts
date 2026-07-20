@@ -9,14 +9,28 @@ export const axiosClient = axios.create({
 axiosClient.interceptors.response.use(
   (response) => response,
   async (error) => {
-    // 1. Hatayı burada konsola basıyoruz (Böylece "response gelmiyor" sorunun çözülür)
     console.log(
       "Interceptor'da Yakalanan Sunucu Yanıtı:",
       error.response?.data,
     );
+    if (
+      error.response?.data.status === 401 &&
+      error.response?.data.instance !== "/api/v1/auth/login"
+    ) {
+      try {
+        const res = await axios.post(
+          "http://localhost:3000/api/v1/auth/refresh",
+          {},
+          {
+            withCredentials: true,
+          },
+        );
+        return axiosClient(error.config);
+      } catch (error) {
+        window.location.href = "/login";
+      }
+    }
 
-    // CRITICAL: Promise.reject yerine boş bir obje veya hata datasını dönüyoruz
-    // Böylece zincir kırılmaz, onSubmit fonksiyonun çökmeden çalışmaya devam eder.
     return { data: null, error: error.response?.data };
   },
 );

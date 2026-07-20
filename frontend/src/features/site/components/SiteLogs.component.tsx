@@ -39,7 +39,6 @@ export const SiteLogs: React.FC<SiteLogsProps> = ({
 
     try {
       const response = await getSiteLogs(teamId, siteId);
-      console.log("Site Logs Response:", response);
 
       if (response?.data && Array.isArray(response.data)) {
         setLogs(response.data);

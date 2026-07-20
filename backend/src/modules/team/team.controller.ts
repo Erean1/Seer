@@ -66,7 +66,6 @@ export class TeamController {
     @Param('teamId') teamId: string,
     @GetCurrentUserId() userId: string,
   ): Promise<void> {
-    console.log(userId, teamId);
     await this.teamService.deleteTeam(userId, teamId);
   }
 

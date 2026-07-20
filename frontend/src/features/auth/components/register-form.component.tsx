@@ -15,14 +15,51 @@ export const RegisterForm: React.FC = () => {
     watch,
     formState: { errors, isSubmitting },
   } = useForm<IRegisterFormInputs>({
-    mode: "onTouched",
+    mode: "onBlur",
   });
 
   // Şifre eşleşmesini kontrol etmek için password alanını izliyoruz
   const password = watch("password");
 
+  // Güçlü şifre validasyonu
+  const validatePassword = (value: string) => {
+    if (!value) {
+      return "Password required.";
+    }
+    if (value.length < 8) {
+      return "Password must be at least 8 characters long.";
+    }
+    if (value.length > 20) {
+      return "Password must be at most 20 characters long.";
+    }
+    if (!/[a-z]/.test(value)) {
+      return "Password must contain at least 1 lowercase letter.";
+    }
+    if (!/[A-Z]/.test(value)) {
+      return "Password must contain at least 1 uppercase letter.";
+    }
+    if (!/[0-9]/.test(value)) {
+      return "Password must contain at least 1 number.";
+    }
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(value)) {
+      return "Password must contain at least 1 symbol.";
+    }
+    return true;
+  };
+
+  // Confirm password validasyonu
+  const validateConfirmPassword = (value: string) => {
+    if (!value) {
+      return "Confirm password required.";
+    }
+    if (value !== password) {
+      return "Passwords doesn't match";
+    }
+    return true;
+  };
+
   const onSubmit = async (data: IRegisterFormInputs) => {
-    setErrorMessage(""); // Önceki hatayı temizle
+    setErrorMessage("");
 
     try {
       const res: AxiosResponse = await registerRequest(data);
@@ -31,54 +68,27 @@ export const RegisterForm: React.FC = () => {
         navigate("/login", {
           state: { fromRegister: true },
         });
-      } else if (res.status === 401) {
-        // 401 hatası durumunda errorMessage'i güncelle
-        setErrorMessage(
-          res.data?.detail || "Yetkisiz erişim. Lütfen tekrar deneyin.",
-        );
       } else if (res.status === 400) {
-        setErrorMessage(
-          res.data?.detail || "Geçersiz bilgiler. Lütfen kontrol edin.",
-        );
+        setErrorMessage(res.data?.detail || "Invalid fields. Please check it.");
       } else if (res.status === 409) {
         setErrorMessage(
           res.data?.detail ||
-            "Bu e-posta veya kullanıcı adı zaten kullanılıyor.",
+            "This email address or username is already in use.",
         );
       } else {
         setErrorMessage(
-          res.data?.detail || "Kayıt işlemi başarısız. Lütfen tekrar deneyin.",
+          res.data?.detail || "The registration failed. Please try again.",
         );
       }
     } catch (error: any) {
-      // Axios hatası yakalama
-      if (error.response?.status === 401) {
-        setErrorMessage(
-          error.response?.data?.detail ||
-            "Yetkisiz erişim. Lütfen tekrar deneyin.",
-        );
-      } else if (error.response?.status === 400) {
-        setErrorMessage(
-          error.response?.data?.detail ||
-            "Geçersiz bilgiler. Lütfen kontrol edin.",
-        );
-      } else if (error.response?.status === 409) {
-        setErrorMessage(
-          error.response?.data?.detail ||
-            "Bu e-posta veya kullanıcı adı zaten kullanılıyor.",
-        );
-      } else {
-        setErrorMessage(
-          error.message || "Bir hata oluştu. Lütfen tekrar deneyin.",
-        );
-      }
+      setErrorMessage("An error occurred. Please try again.");
     }
   };
 
   return (
     <div className="max-w-md w-full mx-auto p-6 bg-white rounded-lg shadow-md border border-gray-200">
       <h2 className="text-2xl font-bold mb-6 text-gray-800 text-center">
-        Kayıt Ol
+        Sign up
       </h2>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -95,19 +105,22 @@ export const RegisterForm: React.FC = () => {
         {/* USERNAME */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Kullanıcı Adı
+            Username
           </label>
           <input
             type="text"
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+            className={`w-full text-sm px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
               errors.username
                 ? "border-red-500 focus:ring-red-200"
                 : "border-gray-300 focus:ring-blue-200"
             }`}
-            placeholder="kullanici_adi"
+            placeholder="username"
             {...register("username", {
-              required: "Kullanıcı adı zorunludur.",
-              minLength: { value: 3, message: "En az 3 karakter olmalıdır." },
+              required: "username required.",
+              minLength: {
+                value: 3,
+                message: "The username must be at least 3 characters long.",
+              },
             })}
           />
           {errors.username && (
@@ -120,21 +133,21 @@ export const RegisterForm: React.FC = () => {
         {/* EMAIL */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            E-posta
+            Email
           </label>
           <input
             type="email"
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+            className={`w-full text-sm px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
               errors.email
                 ? "border-red-500 focus:ring-red-200"
                 : "border-gray-300 focus:ring-blue-200"
             }`}
-            placeholder="ornek@eposta.com"
+            placeholder="example@email.com"
             {...register("email", {
-              required: "E-posta adresi zorunludur.",
+              required: "Email required.",
               pattern: {
                 value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: "Geçersiz e-posta adresi.",
+                message: "Invalid email format",
               },
             })}
           />
@@ -146,22 +159,19 @@ export const RegisterForm: React.FC = () => {
         {/* PASSWORD */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Şifre
+            Password
           </label>
           <input
             type="password"
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+            className={`w-full text-sm px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
               errors.password
                 ? "border-red-500 focus:ring-red-200"
                 : "border-gray-300 focus:ring-blue-200"
             }`}
-            placeholder="••••••••"
+            placeholder="********"
             {...register("password", {
-              required: "Şifre zorunludur.",
-              minLength: {
-                value: 6,
-                message: "Şifre en az 6 karakter olmalıdır.",
-              },
+              required: "Password required.",
+              validate: validatePassword,
             })}
           />
           {errors.password && (
@@ -169,25 +179,79 @@ export const RegisterForm: React.FC = () => {
               {errors.password.message}
             </p>
           )}
+          {/* Şifre gereksinimleri */}
+          {!errors.password && password && password.length > 0 && (
+            <div className="mt-2 space-y-1">
+              <p className="text-xs text-gray-500">Password must contain:</p>
+              <ul className="text-xs space-y-0.5">
+                <li
+                  className={
+                    password.length >= 8 ? "text-green-500" : "text-gray-400"
+                  }
+                >
+                  {password.length >= 8 ? "✅" : "❌"} At least 8 characters
+                </li>
+                <li
+                  className={
+                    password.length <= 20 ? "text-green-500" : "text-gray-400"
+                  }
+                >
+                  {password.length <= 20 ? "✅" : "❌"} At most 20 characters
+                </li>
+                <li
+                  className={
+                    /[a-z]/.test(password) ? "text-green-500" : "text-gray-400"
+                  }
+                >
+                  {/[a-z]/.test(password) ? "✅" : "❌"} At least 1 lowercase
+                  letter
+                </li>
+                <li
+                  className={
+                    /[A-Z]/.test(password) ? "text-green-500" : "text-gray-400"
+                  }
+                >
+                  {/[A-Z]/.test(password) ? "✅" : "❌"} At least 1 uppercase
+                  letter
+                </li>
+                <li
+                  className={
+                    /[0-9]/.test(password) ? "text-green-500" : "text-gray-400"
+                  }
+                >
+                  {/[0-9]/.test(password) ? "✅" : "❌"} At least 1 number
+                </li>
+                <li
+                  className={
+                    /[!@#$%^&*(),.?":{}|<>]/.test(password)
+                      ? "text-green-500"
+                      : "text-gray-400"
+                  }
+                >
+                  {/[!@#$%^&*(),.?":{}|<>]/.test(password) ? "✅" : "❌"} At
+                  least 1 symbol
+                </li>
+              </ul>
+            </div>
+          )}
         </div>
 
         {/* CONFIRM PASSWORD */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Şifre Tekrarı
+            Confirm Password
           </label>
           <input
             type="password"
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+            className={`w-full text-sm px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
               errors.confirmPassword
                 ? "border-red-500 focus:ring-red-200"
                 : "border-gray-300 focus:ring-blue-200"
             }`}
-            placeholder="••••••••"
+            placeholder="********"
             {...register("confirmPassword", {
-              required: "Şifre tekrarı zorunludur.",
-              validate: (value) =>
-                value === password || "Şifreler birbiriyle eşleşmiyor.",
+              required: "Confirm password required.",
+              validate: validateConfirmPassword,
             })}
           />
           {errors.confirmPassword && (
@@ -195,26 +259,30 @@ export const RegisterForm: React.FC = () => {
               {errors.confirmPassword.message}
             </p>
           )}
+          {/* Şifre eşleşme durumu */}
+          {!errors.confirmPassword && password && watch("confirmPassword") && (
+            <p className="mt-1 text-xs text-green-500">✅ Passwords match</p>
+          )}
         </div>
 
         {/* Phone */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Telefon Numarası
+            Phone number
           </label>
           <input
             type="tel"
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
+            className={`w-full text-sm px-3 py-2 border rounded-md focus:outline-none focus:ring-2 ${
               errors.phone
                 ? "border-red-500 focus:ring-red-200"
                 : "border-gray-300 focus:ring-blue-200"
             }`}
-            placeholder="+90 555 123 4567"
+            placeholder="555 123 4567"
             {...register("phone", {
-              required: "Telefon numarası zorunludur.",
+              required: "Phone required.",
               pattern: {
                 value: /^[0-9+\-\s()]{10,}$/,
-                message: "Geçerli bir telefon numarası giriniz.",
+                message: "Please enter a vaild phone number",
               },
             })}
           />
@@ -229,21 +297,8 @@ export const RegisterForm: React.FC = () => {
           disabled={isSubmitting}
           className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition duration-200 disabled:bg-blue-400"
         >
-          {isSubmitting ? "Kaydediliyor..." : "Kayıt Ol"}
+          {isSubmitting ? "Saving..." : "Register"}
         </button>
-
-        {/* Zaten hesabı var mı? */}
-        <div className="text-center mt-4">
-          <p className="text-sm text-gray-600">
-            Zaten hesabınız var mı?{" "}
-            <a
-              href="/login"
-              className="text-blue-600 hover:underline font-medium"
-            >
-              Giriş Yap
-            </a>
-          </p>
-        </div>
       </form>
 
       {/* Animasyon CSS */}

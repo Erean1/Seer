@@ -11,7 +11,7 @@ export const AuthPage: React.FC = () => {
 
   useEffect(() => {
     if (location.state?.forRegister) {
-      setView("register")
+      setView("register");
     }
     if (location.state?.fromRegister) {
       setView("login");
@@ -28,7 +28,7 @@ export const AuthPage: React.FC = () => {
           Welcome to Seer
         </h1>
         <p className="mt-2 text-sm text-gray-600">
-          Lütfen devam etmek için giriş yapın veya yeni bir hesap oluşturun.
+          Please log in or create a new account to continue.
         </p>
       </div>
 
@@ -41,17 +41,17 @@ export const AuthPage: React.FC = () => {
       <div className="mt-6 text-center">
         {view === "login" ? (
           <p className="text-sm text-gray-600">
-            Henüz bir hesabınız yok mu?{" "}
+            Don't have an account yet?{" "}
             <button
               onClick={() => setView("register")}
               className="font-medium text-blue-600 hover:text-blue-500 transition duration-150 focus:outline-none"
             >
-              Şimdi Kayıt Olun
+              Register here
             </button>
           </p>
         ) : (
           <p className="text-sm text-gray-600">
-            Zaten üye misiniz?{" "}
+            Already have account?{" "}
             <button
               onClick={() => setView("login")}
               className="font-medium text-blue-600 hover:text-blue-500 transition duration-150 focus:outline-none"

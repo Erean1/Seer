@@ -25,15 +25,12 @@ export class UserController {
     private readonly profileService: ProfileService,
   ) {}
 
-  // Profile
-  @Throttle({ read: {} })
   @Get('profile/me')
   @UseGuards(AccessAuthGuard)
   async getMe(@GetCurrentUserId() userId: string): Promise<GetMeResponseDto> {
     return await this.profileService.getMe(userId);
   }
 
-  @Throttle({ write: {} })
   @Post('profile/upload-avatar')
   @UseGuards(AccessAuthGuard)
   @UseInterceptors(
@@ -53,7 +50,7 @@ export class UserController {
     @GetCurrentUserId() userId: string,
   ) {
     await this.profileService.updateAvatar(userId, avatar);
-    return 'OK';
+    return avatar['filename'];
   }
 
   // Reset Password
@@ -71,7 +68,6 @@ export class UserController {
     @Body('confirmPassword') confirmPassword: string,
     @Body('email') email: string,
   ) {
-    console.log(otpCode, password, confirmPassword, email);
     return await this.userService.resetPassword(
       otpCode,
       email,

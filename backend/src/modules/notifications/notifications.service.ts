@@ -34,8 +34,12 @@ export class NotificationsService {
     for (const entity of entityNames) {
       if (entity.entityName === 'user') {
         user = await this.userService.findById(entity.entityId);
+
         if (!user) {
-          throw new NotFoundException('Notification sending failed');
+          throw new NotFoundException({
+            title: 'Notification Failed',
+            message: 'User not found',
+          });
         }
       }
       await this.notificationRepository.create({

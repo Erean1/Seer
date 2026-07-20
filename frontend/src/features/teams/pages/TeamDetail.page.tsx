@@ -47,7 +47,6 @@ export const TeamDetailPage = () => {
 
     try {
       const response = await getTeamDetails(teamId);
-      console.log("Team Detail Response:", response);
 
       if (response?.data) {
         setTeam(response.data);

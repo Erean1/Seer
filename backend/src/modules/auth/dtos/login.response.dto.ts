@@ -5,5 +5,6 @@ export class LoginResponseDto {
     username: string;
     email: string;
     avatarUrl: string;
+    role: string;
   };
 }

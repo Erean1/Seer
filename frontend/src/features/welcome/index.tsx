@@ -4,7 +4,6 @@ import { useAuth } from "../auth/context/auth.context";
 export const WelcomePage = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  console.log(isAuthenticated);
 
   return (
     <div className="min-h-screen bg-[#1a1a2e] font-['Segoe_UI',Tahoma,Geneva,Verdana,sans-serif]">
@@ -28,11 +27,11 @@ export const WelcomePage = () => {
                 Real-Time <br />
                 <span className="text-[#e94560]">System Monitoring</span>
               </h1>
-              
+
               {/* Alt Başlık */}
               <p className="text-lg sm:text-xl md:text-2xl text-[#e0e0e0] opacity-90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)] max-w-3xl mb-10">
-                Monitor your systems in real-time with Seer's powerful solutions.
-                Stay ahead of issues before they become problems.
+                Monitor your systems in real-time with Seer's powerful
+                solutions. Stay ahead of issues before they become problems.
               </p>
 
               {/* Butonlar */}
@@ -45,7 +44,9 @@ export const WelcomePage = () => {
                 </button>
                 <button
                   onClick={() => {
-                    document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
+                    document
+                      .getElementById("features")
+                      ?.scrollIntoView({ behavior: "smooth" });
                   }}
                   className="bg-transparent border-2 border-white/30 text-white px-8 sm:px-12 py-4 rounded-full text-lg sm:text-xl font-semibold cursor-pointer transition-all duration-300 ease-in-out hover:bg-white/10 hover:border-[#e94560] hover:scale-105 active:scale-95 tracking-wider"
                 >
@@ -76,7 +77,7 @@ export const WelcomePage = () => {
                 What Can You <span className="text-[#e94560]">Expect</span>
               </h2>
               <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-                Discover the powerful features that Seer offers to help you 
+                Discover the powerful features that Seer offers to help you
                 monitor and manage your systems effectively.
               </p>
             </div>
@@ -93,7 +94,8 @@ export const WelcomePage = () => {
                 </h3>
                 <p className="text-gray-400 text-sm leading-relaxed">
                   {/* Burayı sen dolduracaksın */}
-                  Kart içeriğini buraya yazabilirsin. Özellikleri, avantajları veya açıklamaları ekleyebilirsin.
+                  Kart içeriğini buraya yazabilirsin. Özellikleri, avantajları
+                  veya açıklamaları ekleyebilirsin.
                 </p>
               </div>
 
@@ -107,7 +109,8 @@ export const WelcomePage = () => {
                 </h3>
                 <p className="text-gray-400 text-sm leading-relaxed">
                   {/* Burayı sen dolduracaksın */}
-                  Kart içeriğini buraya yazabilirsin. Özellikleri, avantajları veya açıklamaları ekleyebilirsin.
+                  Kart içeriğini buraya yazabilirsin. Özellikleri, avantajları
+                  veya açıklamaları ekleyebilirsin.
                 </p>
               </div>
 
@@ -121,7 +124,8 @@ export const WelcomePage = () => {
                 </h3>
                 <p className="text-gray-400 text-sm leading-relaxed">
                   {/* Burayı sen dolduracaksın */}
-                  Kart içeriğini buraya yazabilirsin. Özellikleri, avantajları veya açıklamaları ekleyebilirsin.
+                  Kart içeriğini buraya yazabilirsin. Özellikleri, avantajları
+                  veya açıklamaları ekleyebilirsin.
                 </p>
               </div>
             </div>
