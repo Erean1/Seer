@@ -16,7 +16,7 @@ export class UserRepository {
     return await this.userRepository.findOne({ where: { id: userId } });
   }
   async createUser(userData: CreateUserDto) {
-    const newUser = this.getRepository().create(userData);
+    const newUser = this.getRepository().create({ ...userData, role: 'USER' });
     return await this.getRepository().save(newUser);
   }
   async findByEmail(email: string) {

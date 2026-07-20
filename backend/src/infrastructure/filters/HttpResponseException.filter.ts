@@ -12,10 +12,15 @@ export class HttpResponseExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
+    const exceptionResponse = exception.getResponse() as {
+      title: string;
+      message: string;
+    };
     const responseOptions = {
+      success: false,
       status: exception.getStatus(),
-      detail: exception.message,
-      rastgele: exception.name,
+      title: exceptionResponse.title,
+      detail: exceptionResponse['message'],
       instance: request.url,
     };
 

@@ -64,10 +64,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setIsImageModalOpen(true);
   };
 
-  // Onayla butonu - console.log ile dosya bilgilerini göster
   const handleConfirm = async () => {
     if (selectedFile) {
       const res = await uploadAvatar(selectedFile);
+      localStorage.setItem("avatarUrl", res.data);
       closeImageModal();
     }
   };

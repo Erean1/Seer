@@ -53,12 +53,12 @@ export class UserService {
     return await this.userRepository.updateUserPassword(userId, passwordHash);
   }
   async updateUserAvatar(userId: string, fileName: string) {
-    await this.userRepository.updateUserAvatar(userId, fileName);
+    return await this.userRepository.updateUserAvatar(userId, fileName);
   }
 
   // Password Reset
   async sendPasswordResetOtp(email: string): Promise<number> {
-    const user = await this.validateUserExits(email);
+    const user = await this.validateUserExits(email, 'Send Password Reset Otp');
     const otpCode = Math.floor(Math.random() * (9999 - 1000 + 1)) + 1000;
     try {
       await this.mailService.sendMail({
@@ -86,7 +86,7 @@ export class UserService {
       throw new BadRequestException("Passwords doen't match");
     }
 
-    const user = await this.validateUserExits(email);
+    const user = await this.validateUserExits(email, 'Reset Password');
 
     if (user.resetOtp !== resetOtp) {
       throw new BadRequestException("Otp Codes doesn't match");
@@ -97,11 +97,15 @@ export class UserService {
     const passwordHash = await bcrypt.hash(password, 10);
     return await this.updateUserPassword(user.id, passwordHash);
   }
+
   // userIsExists
-  async validateUserExits(email: string) {
+  async validateUserExits(email: string, operation?: string) {
     const userIsExists = await this.findByEmail(email);
     if (!userIsExists) {
-      throw new NotFoundException('User Not Found');
+      throw new NotFoundException({
+        title: `${operation} Failed`,
+        message: 'User Not Found',
+      });
     }
     return userIsExists;
   }

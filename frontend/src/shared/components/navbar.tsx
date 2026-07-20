@@ -22,6 +22,7 @@ export const Navbar = () => {
     setIsProfileDropdownOpen(false);
     setIsMobileMenuOpen(false);
     setIsProfileModalOpen(false);
+    navigate("/");
   };
 
   const handleNavigation = (path: string) => {
@@ -79,7 +80,7 @@ export const Navbar = () => {
                       {/* Avatar with Status */}
                       <div className="relative">
                         <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#e94560] to-[#ff6b6b] flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-[#e94560]/30 group-hover:shadow-[#e94560]/50 transition-all duration-300 group-hover:scale-105 overflow-hidden">
-                          {avatarUrl !== "" ? (
+                          {avatarUrl ? (
                             <img
                               src={`http://localhost:3000/api/v1/uploads/user-avatars/${avatarUrl}`}
                               alt="Avatar"

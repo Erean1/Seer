@@ -2,6 +2,8 @@ import type { Request, Response } from 'express';
 import {
   Body,
   Controller,
+  Get,
+  HttpCode,
   Post,
   Query,
   Req,
@@ -27,6 +29,7 @@ export class AuthController {
   }
 
   @Throttle({ auth: {} })
+  @HttpCode(200)
   @Post('login')
   async login(
     @Res({ passthrough: true }) res: Response,
@@ -38,23 +41,25 @@ export class AuthController {
       httpOnly: true,
       signed: true,
       maxAge: 15 * 60 * 1000,
-      sameSite: 'strict',
+      sameSite: 'lax',
     });
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       signed: true,
       maxAge: 7 * 24 * 60 * 60 * 1000,
-      sameSite: 'strict',
+      sameSite: 'lax',
     });
     return { accessToken, refreshToken, user };
   }
 
   @Post('verifyUser')
+  @HttpCode(200)
   async verifyUser(@Query('email') email: string) {
     return await this.authService.verifyUser(email);
   }
 
   @Post('logout')
+  @HttpCode(200)
   logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
@@ -63,12 +68,16 @@ export class AuthController {
   @Post('refresh')
   @UseGuards(RefreshAuthGuard)
   refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const accessToken = this.authService.refresh(req.user as UserEntity);
+    const user = req.user as UserEntity;
+    const accessToken = this.authService.refresh(user);
     res.cookie('accessToken', accessToken, {
       httpOnly: true,
-      sameSite: 'strict',
+      sameSite: 'lax',
+      maxAge: 15 * 60 * 1000,
       signed: true,
     });
-    return accessToken;
+    return {
+      accessToken,
+    };
   }
 }

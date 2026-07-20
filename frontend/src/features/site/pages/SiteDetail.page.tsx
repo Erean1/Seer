@@ -36,7 +36,6 @@ export const SiteDetailPage = () => {
 
       try {
         const response = await getSite(teamId, siteId);
-        console.log("Site Detail Response:", response);
 
         if (response?.data) {
           setSite(response.data);

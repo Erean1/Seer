@@ -9,13 +9,13 @@ export class TokenService {
     private readonly userService: UserService,
   ) {}
 
-  async generateAccessToken(payload) {
-    return this.jwtService.signAsync(payload);
+  generateAccessToken(payload) {
+    return this.jwtService.sign(payload);
   }
-  async generateRefreshToken(id: string) {
-    return this.jwtService.signAsync(
+  generateRefreshToken(id: string) {
+    return this.jwtService.sign(
       { sub: id },
-      { secret: process.env.REFRESH_SECRET },
+      { secret: process.env.REFRESH_SECRET, expiresIn: '7d' },
     );
   }
   async verifyRefreshToken(token: string, refreshTokenHash: string) {

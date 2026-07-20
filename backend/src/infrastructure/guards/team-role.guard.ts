@@ -22,7 +22,6 @@ export class TeamRoleGuard implements CanActivate {
     const request = ctx.getRequest<Request>();
     const user = request.user as ICurrentUser;
     const teamId = request.params.teamId;
-
     if (!user) {
       throw new UnauthorizedException('Unauthorized');
     }

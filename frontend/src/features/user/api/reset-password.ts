@@ -9,6 +9,5 @@ interface ForgotPasswordFormData {
 
 export async function resetPassword(data: ForgotPasswordFormData) {
   const res = await axiosClient.post("/user/resetPassword", data);
-  console.log(res.data);
   return res.data;
 }

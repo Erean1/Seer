@@ -20,7 +20,6 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt-access') {
 
   validate(payload: IAccessPayload) {
     return {
-      id: payload.sub,
       ...payload,
     };
   }

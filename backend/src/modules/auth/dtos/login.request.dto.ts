@@ -3,8 +3,6 @@ export class LoginRequestDto {
   @IsEmail()
   email!: string;
 
-  @IsString()
-  @MaxLength(16)
-  @MinLength(8)
+  @IsString({ message: 'password must be string' })
   password!: string;
 }

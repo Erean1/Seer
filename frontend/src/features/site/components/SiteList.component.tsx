@@ -39,7 +39,6 @@ export const SiteList: React.FC<SiteListProps> = ({
 
     try {
       const response = await getTeamSites(teamId);
-      console.log("Sites Response:", response);
 
       if (response?.data && Array.isArray(response.data)) {
         setSites(response.data);
