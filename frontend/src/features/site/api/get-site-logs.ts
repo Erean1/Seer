@@ -5,7 +5,6 @@ export async function getSiteLogs(
   siteId: string,
   period: string,
 ) {
-  period = "24h";
   const res = await axiosClient.get(`teams/${teamId}/sites/${siteId}/logs`, {
     params: { period },
   });

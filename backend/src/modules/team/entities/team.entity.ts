@@ -6,10 +6,12 @@ import {
   UpdateDateColumn,
   OneToMany,
   BeforeInsert,
+  DeleteDateColumn,
 } from 'typeorm';
 import { TeamMemberEntity } from './team-member.entity';
 import { SiteEntity } from 'src/modules/site/entities/site.entity';
 import { NotificationEntity } from 'src/modules/notifications/entities/notification.entity';
+import { TeamInviteCodeEntity } from './team-invite-code.entity';
 
 @Entity('teams')
 export class TeamEntity {
@@ -28,6 +30,9 @@ export class TeamEntity {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt!: string;
+
   // İlişkiler
   @OneToMany(() => TeamMemberEntity, (member) => member.team)
   members!: TeamMemberEntity[];
@@ -37,6 +42,9 @@ export class TeamEntity {
 
   @OneToMany(() => NotificationEntity, (notification) => notification.team)
   notifications!: NotificationEntity[];
+
+  @OneToMany(() => TeamInviteCodeEntity, (invite) => invite.team)
+  invites!: TeamInviteCodeEntity[];
 
   @BeforeInsert()
   generateSlug() {

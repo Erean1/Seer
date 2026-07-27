@@ -1,14 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { getSiteLogs } from "../api/get-site-logs";
-
-interface SiteLog {
-  id: string;
-  status: string;
-  statusCode: number;
-  responseTime: number;
-  message: string;
-  createdAt: string;
-}
+import { useSites } from "../context/siteContext";
 
 interface SiteLogsProps {
   teamId: string;
@@ -17,36 +8,49 @@ interface SiteLogsProps {
   onClose: () => void;
 }
 
+const PERIOD_OPTIONS = [
+  { label: "30 Minutes", value: "30m" },
+  { label: "24 Hours", value: "24h" },
+  { label: "7 Days", value: "7d" },
+];
+
 export const SiteLogs: React.FC<SiteLogsProps> = ({
   teamId,
   siteId,
   isOpen,
   onClose,
 }) => {
-  const [logs, setLogs] = useState<SiteLog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string>("");
-
+  const [period, setPeriod] = useState<string>("24h");
+  const { saveSiteLogs, currentSite } = useSites();
   useEffect(() => {
+    if (
+      currentSite &&
+      currentSite.siteLogs &&
+      currentSite.siteLogs.length > 0
+    ) {
+      setIsLoading(false);
+      return;
+    }
     if (isOpen && teamId && siteId) {
       loadLogs();
     }
   }, [isOpen, teamId, siteId]);
+
+  // Period değiştiğinde logları yeniden yükle
+  useEffect(() => {
+    if (isOpen && teamId && siteId && period) {
+      loadLogs();
+    }
+  }, [period]);
 
   const loadLogs = async () => {
     setIsLoading(true);
     setError("");
 
     try {
-      const response = await getSiteLogs(teamId, siteId);
-
-      if (response?.data && Array.isArray(response.data)) {
-        setLogs(response.data);
-      } else if (Array.isArray(response)) {
-        setLogs(response);
-      } else {
-        setLogs([]);
-      }
+      await saveSiteLogs(teamId, siteId, period);
     } catch (error: any) {
       console.error("Failed to fetch site logs:", error);
       setError(error.message || "Loglar yüklenirken bir hata oluştu.");
@@ -84,6 +88,11 @@ export const SiteLogs: React.FC<SiteLogsProps> = ({
     return `${(ms / 1000).toFixed(2)} s`;
   };
 
+  const getPeriodLabel = (value: string) => {
+    const option = PERIOD_OPTIONS.find((opt) => opt.value === value);
+    return option ? option.label : value;
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -101,27 +110,65 @@ export const SiteLogs: React.FC<SiteLogsProps> = ({
             <div>
               <h2 className="text-2xl font-bold text-white">Site Logları</h2>
               <p className="text-gray-400 text-sm mt-1">
-                {logs.length} log kaydı bulunuyor
+                {currentSite?.siteLogs?.length} log kaydı bulunuyor
               </p>
             </div>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-white transition-colors duration-200"
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+            <div className="flex items-center gap-3">
+              {/* Period Select */}
+              <div className="relative">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <span className="text-sm">📅</span>
+                </div>
+                <select
+                  value={period}
+                  onChange={(e) => setPeriod(e.target.value)}
+                  className="pl-8 pr-8 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#e94560]/50 focus:border-[#e94560] transition-all duration-200 appearance-none cursor-pointer hover:bg-white/10"
+                >
+                  {PERIOD_OPTIONS.map((option) => (
+                    <option
+                      key={option.value}
+                      value={option.value}
+                      className="bg-[#1a1a2e]"
+                    >
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <button
+                onClick={onClose}
+                className="text-gray-400 hover:text-white transition-colors duration-200"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
+                <svg
+                  className="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -132,7 +179,9 @@ export const SiteLogs: React.FC<SiteLogsProps> = ({
             <div className="flex items-center justify-center py-12">
               <div className="text-center">
                 <div className="w-12 h-12 border-4 border-[#e94560] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                <p className="text-gray-400 text-sm">Loglar yükleniyor...</p>
+                <p className="text-gray-400 text-sm">
+                  Loglar yükleniyor... ({getPeriodLabel(period)})
+                </p>
               </div>
             </div>
           ) : error ? (
@@ -147,7 +196,7 @@ export const SiteLogs: React.FC<SiteLogsProps> = ({
                 Tekrar Dene
               </button>
             </div>
-          ) : logs.length === 0 ? (
+          ) : currentSite?.siteLogs?.length === 0 ? (
             // Boş Durum
             <div className="bg-white/5 border border-white/10 rounded-xl p-12 text-center">
               <span className="text-6xl block mb-4">📋</span>
@@ -155,13 +204,14 @@ export const SiteLogs: React.FC<SiteLogsProps> = ({
                 Henüz Log Yok
               </h3>
               <p className="text-gray-400 text-sm">
-                Bu site için henüz hiç log kaydı bulunmuyor.
+                Bu site için {getPeriodLabel(period).toLowerCase()} içinde hiç
+                log kaydı bulunmuyor.
               </p>
             </div>
           ) : (
             // Log Listesi
             <div className="space-y-3">
-              {logs.map((log) => (
+              {currentSite?.siteLogs?.map((log) => (
                 <div
                   key={log.id}
                   className="bg-[#16213e] rounded-xl border border-white/5 p-4 hover:border-[#e94560]/30 transition-all duration-200"

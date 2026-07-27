@@ -46,4 +46,12 @@ export class TeamRepository {
   async deleteTeam(teamId: string): Promise<void> {
     await this.teamRepository.delete({ id: teamId });
   }
+
+  async getTeamSitesCount(teamId): Promise<number> {
+    const teamWithSite = await this.teamRepository.findOne({
+      where: { id: teamId },
+      relations: { sites: true },
+    });
+    return teamWithSite?.sites.length ?? 0;
+  }
 }

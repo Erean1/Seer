@@ -10,6 +10,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
+  DeleteDateColumn,
 } from 'typeorm';
 
 @Entity('sites')
@@ -40,6 +41,9 @@ export class SiteEntity {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt!: string;
 
   // İlişkiler
   @ManyToOne(() => TeamEntity, (team) => team.sites, { onDelete: 'CASCADE' })

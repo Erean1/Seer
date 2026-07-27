@@ -24,6 +24,13 @@ export class TeamMembersRepositry {
   async getMembers(teamId: string): Promise<TeamMemberEntity[]> {
     return await this.teamMembersRepository.find({
       where: { team: { id: teamId } },
+      relations: { user: true },
+      select: {
+        user: {
+          username: true,
+          avatarUrl: true,
+        },
+      },
     });
   }
 

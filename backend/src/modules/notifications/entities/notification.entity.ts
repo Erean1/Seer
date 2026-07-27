@@ -4,6 +4,7 @@ import { UserEntity } from 'src/modules/user/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -33,6 +34,10 @@ export class NotificationEntity {
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: string;
 
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt!: string;
+
+  // İlişkiler
   @ManyToOne(() => UserEntity, (user) => user.notifications, {
     onDelete: 'CASCADE',
   })
