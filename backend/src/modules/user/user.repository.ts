@@ -22,6 +22,9 @@ export class UserRepository {
   async findByEmail(email: string) {
     return await this.userRepository.findOne({ where: { email } });
   }
+  async findByUsername(username: string) {
+    return await this.userRepository.findOne({ where: { username } });
+  }
   async findById(id: string) {
     return await this.getRepository().findOne({ where: { id } });
   }

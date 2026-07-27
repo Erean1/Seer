@@ -27,6 +27,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { NotificationEntity } from './modules/notifications/entities/notification.entity';
 import { NotificationSettingsEntity } from './modules/notifications/entities/notification-settings.entity';
 import { DbTransactionModule } from './modules/db-transaction/db-transaction.module';
+import { TeamInviteCodeEntity } from './modules/team/entities/team-invite-code.entity';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { DbTransactionModule } from './modules/db-transaction/db-transaction.mod
             SiteLogEntity,
             NotificationEntity,
             NotificationSettingsEntity,
+            TeamInviteCodeEntity,
           ],
           synchronize: true,
         };

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { createTeam } from "../api/create-team";
+import { useTeams } from "../context/team.context";
+import { getTeams } from "../api/get-teams";
 
 interface CreateTeamFormData {
   teamName: string;
@@ -11,7 +13,7 @@ export const CreateTeamPage = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [serverError, setServerError] = useState("");
-
+  const { saveTeams } = useTeams();
   const {
     register,
     handleSubmit,
@@ -30,16 +32,16 @@ export const CreateTeamPage = () => {
   // Validasyon fonksiyonu
   const validateTeamName = (value: string) => {
     if (!value) {
-      return "Takım adı gereklidir";
+      return "Team Name Required";
     }
     if (value.length < 3) {
-      return "Takım adı en az 3 karakter olmalıdır";
+      return "Team name must be at least 3 characters long";
     }
     if (value.length > 50) {
-      return "Takım adı en fazla 50 karakter olmalıdır";
+      return "team name must be no more than 50 characters long";
     }
     if (!/^[a-zA-Z0-9ğüşıöçĞÜŞİÖÇ ]+$/.test(value)) {
-      return "Takım adı özel karakter içeremez";
+      return "Team name cannot contain special characters";
     }
     return true;
   };
@@ -50,38 +52,22 @@ export const CreateTeamPage = () => {
 
     try {
       const response = await createTeam(data);
-
-      if (response.status === 201 || response.status === 200) {
-        // Başarılı olduğunda TeamListPage'e yönlendir
+      if (!response) {
+        setServerError(
+          response?.data?.detail || "An error occured while creating team.",
+        );
+      } else if (response?.status === 201 || response.status === 200) {
+        await saveTeams();
         navigate("/my-teams");
       } else if (response.status === 400) {
         setServerError(
-          response.data?.detail || "Geçersiz takım adı. Lütfen kontrol edin.",
+          response?.data?.detail || "Invalid Team name. Please check again.",
         );
-      } else if (response.status === 409) {
-        setServerError(
-          response.data?.detail || "Bu takım adı zaten kullanılıyor.",
-        );
-      } else {
-        setServerError(
-          response.data?.detail || "Takım oluşturulurken bir hata oluştu.",
-        );
+      } else if (response?.status === 409) {
+        setServerError(response.data?.detail || "Team name already exists.");
       }
     } catch (error: any) {
-      if (error.response?.status === 400) {
-        setServerError(
-          error.response?.data?.detail ||
-            "Geçersiz takım adı. Lütfen kontrol edin.",
-        );
-      } else if (error.response?.status === 409) {
-        setServerError(
-          error.response?.data?.detail || "Bu takım adı zaten kullanılıyor.",
-        );
-      } else {
-        setServerError(
-          error.message || "Takım oluşturulurken bir hata oluştu.",
-        );
-      }
+      setServerError(error.message || "An error occured while creating team.");
     } finally {
       setIsLoading(false);
     }
@@ -106,11 +92,8 @@ export const CreateTeamPage = () => {
               </div>
             </div>
             <h1 className="text-2xl font-bold text-white mb-2">
-              Yeni Takım Oluştur
+              Create a new team
             </h1>
-            <p className="text-gray-400 text-sm">
-              Takımınıza bir isim verin ve oluşturmaya başlayın.
-            </p>
           </div>
 
           {/* Genel Hata Mesajı */}
@@ -131,7 +114,7 @@ export const CreateTeamPage = () => {
                 htmlFor="teamName"
                 className="block text-sm font-medium text-gray-300 mb-2"
               >
-                Takım Adı
+                Team Name
                 <span className="text-[#e94560] ml-1">*</span>
               </label>
               <div className="relative">
@@ -141,7 +124,7 @@ export const CreateTeamPage = () => {
                 <input
                   id="teamName"
                   type="text"
-                  placeholder="Takımınızın adını girin"
+                  placeholder="Enter team name"
                   disabled={isLoading}
                   className={`w-full pl-10 pr-4 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed
                     ${
@@ -152,7 +135,6 @@ export const CreateTeamPage = () => {
                           : "border-white/10 focus:border-[#e94560] focus:ring-[#e94560]/20"
                     }`}
                   {...register("teamName", {
-                    required: "Takım adı gereklidir",
                     validate: validateTeamName,
                   })}
                 />
@@ -172,7 +154,7 @@ export const CreateTeamPage = () => {
               )}
               {!errors.teamName && (
                 <p className="mt-1 text-xs text-gray-500">
-                  3-50 karakter arası, özel karakter içermez.
+                  Between 3 and 50 characters, with no special characters.
                 </p>
               )}
             </div>
@@ -205,12 +187,12 @@ export const CreateTeamPage = () => {
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     ></path>
                   </svg>
-                  Oluşturuluyor...
+                  Creating...
                 </>
               ) : (
                 <>
                   <span>🚀</span>
-                  Takım Oluştur
+                  Create Team
                 </>
               )}
             </button>
@@ -218,19 +200,19 @@ export const CreateTeamPage = () => {
             {/* İptal Butonu */}
             <button
               type="button"
-              onClick={() => navigate("/teams")}
+              onClick={() => navigate("/my-teams")}
               className="w-full py-3 bg-white/5 border border-white/10 text-white rounded-xl font-medium transition-all duration-300 hover:bg-white/10 hover:scale-[1.02] flex items-center justify-center gap-2"
             >
               <span>←</span>
-              İptal Et
+              Cancel
             </button>
           </form>
 
           {/* Footer */}
           <div className="mt-8 pt-6 border-t border-white/5 text-center">
             <p className="text-gray-500 text-xs">
-              <span className="text-[#e94560]">Seer</span> ile takımlarınızı
-              yönetin 🚀
+              Manage your teams with
+              <span className="text-[#e94560]"> Seer</span>
             </p>
           </div>
         </div>

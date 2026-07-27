@@ -17,40 +17,44 @@ import { GetCurrentUserId } from 'src/infrastructure/decorators/current-user-id.
 import { TeamEntity } from './entities/team.entity';
 import { UpdateTeamRequestDto } from './dtos/update-team.request.dto';
 import { TeamMemberEntity, UserRole } from './entities/team-member.entity';
-import { Throttle } from '@nestjs/throttler';
 import { TeamRoleGuard } from 'src/infrastructure/guards/team-role.guard';
 import { Roles } from 'src/infrastructure/decorators/roles.decorator';
+import { GetTeamResponseDto } from './dtos/get-team.response.dto';
 
 @Controller('teams')
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
+  // Get User's Teams
   @Get()
   @UseGuards(AccessAuthGuard)
-  async getMyTeams(@GetCurrentUserId() userId: string): Promise<TeamEntity[]> {
+  getMyTeams(@GetCurrentUserId() userId: string): Promise<TeamEntity[]> {
     return this.teamService.getMyTeams(userId);
   }
 
+  // Get spesific team
   @Get('/:teamId')
   @Roles(UserRole.DEVELOPER, UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
-  async getTeam(@Param('teamId') teamId: string): Promise<TeamEntity | null> {
-    return await this.teamService.getTeam(teamId);
+  getTeam(@Param('teamId') teamId: string): Promise<GetTeamResponseDto | null> {
+    return this.teamService.getTeam(teamId);
   }
 
+  // Create Team
   @Post()
   @UseGuards(AccessAuthGuard)
-  async createTeam(
+  createTeam(
     @Body() teamData: CreateTeamRequestDto,
     @GetCurrentUserId() userId: string,
   ): Promise<TeamEntity> {
-    return await this.teamService.createTeam(teamData, userId);
+    return this.teamService.createTeam(teamData, userId);
   }
 
+  // Update Team
   @Put('/:teamId')
   @Roles(UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
-  async updateTeam(
+  updateTeam(
     @Param('teamId') teamId: string,
     @Body() teamData: UpdateTeamRequestDto,
     @GetCurrentUserId() userId: string,
@@ -58,47 +62,59 @@ export class TeamController {
     return this.teamService.updateTeam(userId, teamId, teamData);
   }
 
+  // Delete Team
   @Delete('/:teamId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
-  async deleteTeam(
+  deleteTeam(
     @Param('teamId') teamId: string,
     @GetCurrentUserId() userId: string,
-  ): Promise<void> {
-    await this.teamService.deleteTeam(userId, teamId);
+  ): void {
+    this.teamService.deleteTeam(userId, teamId);
   }
 
   // Members
 
+  // Get Team's members
   @Get('/:teamId/members')
   @Roles(UserRole.DEVELOPER, UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
-  async getMembers(
-    @Param('teamId') teamId: string,
-  ): Promise<TeamMemberEntity[]> {
-    return await this.teamService.getMembers(teamId);
+  getMembers(@Param('teamId') teamId: string) {
+    return this.teamService.getMembers(teamId);
   }
 
-  @Post('/:teamId/members')
+  // Team Invite Code
+  @Post('/:teamId/invite')
   @Roles(UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
-  async addMember(
+  sendTeamInviteCode(
     @Param('teamId') teamId: string,
-    @Body('userId') userId: string,
+    @Body('username') username: string,
     @GetCurrentUserId('reqUserId') reqUserId: string,
-  ): Promise<TeamMemberEntity> {
-    return this.teamService.addMember(teamId, userId, reqUserId);
+  ) {
+    return this.teamService.sendTeamInviteCode(teamId, username, reqUserId);
   }
 
-  @Delete('/:teamId/members/')
+  // Join Team
+  @Post('/join')
+  @UseGuards(AccessAuthGuard)
+  joinTeam(
+    @Body('inviteCode') inviteCode: string,
+    @GetCurrentUserId() userId: string,
+  ) {
+    return this.teamService.joinTeam(userId, inviteCode);
+  }
+
+  // Remove Member
+  @Delete('/:teamId/members/:userId')
   @Roles(UserRole.OWNER)
   @UseGuards(AccessAuthGuard, TeamRoleGuard)
-  async removeMember(
+  removeMember(
     @Param('teamId') teamId: string,
-    @Body('userId') userId: string,
+    @Param('userId') userId: string,
     @GetCurrentUserId('reqUserId') reqUserId: string,
-  ): Promise<void> {
-    await this.teamService.removeMember(teamId, userId, reqUserId);
+  ): void {
+    this.teamService.removeMember(teamId, userId, reqUserId);
   }
 }

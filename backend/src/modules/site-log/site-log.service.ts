@@ -22,6 +22,8 @@ export class SiteLogService {
       periodDate.setHours(periodDate.getHours() - 24);
     } else if (period === '30d') {
       periodDate.setMonth(periodDate.getMonth() - 1);
+    } else if (period === '30m') {
+      periodDate.setMinutes(periodDate.getMinutes() - 30);
     }
     return await this.siteLogRepository.getLogs(siteId, periodDate);
   }

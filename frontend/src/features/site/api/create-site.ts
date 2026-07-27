@@ -1,5 +1,4 @@
 import { axiosClient } from "../../../shared/api/axios.client";
-
 export interface siteData {
   name: string;
   url: string;

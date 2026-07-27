@@ -64,8 +64,21 @@ export class AuthService {
         message: "Passwords doesn't match",
       });
     }
-    const userIsExists = await this.userService.findByEmail(registerData.email);
-    if (userIsExists) {
+    const emailIsExists = await this.userService.findByEmail(
+      registerData.email,
+    );
+    if (emailIsExists) {
+      throw new ConflictException({
+        title: 'Registeration Failed',
+        message: 'User already exists',
+      });
+    }
+
+    const usernameIsExists = await this.userService.findByUsername(
+      registerData.username,
+    );
+
+    if (usernameIsExists) {
       throw new ConflictException({
         title: 'Registeration Failed',
         message: 'User already exists',

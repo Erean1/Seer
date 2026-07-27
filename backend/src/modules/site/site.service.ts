@@ -23,7 +23,6 @@ export class SiteService {
   ): Promise<SiteEntity | null> {
     // Takım var mı , site takımın içinde var mı , isteği yapan kullanıcı takımın memberi mi ,
     const team = await this.teamIsExists(teamId);
-    this.siteExistsOnTeam(team, siteId);
     await this.teamService.isMember(teamId, userId);
 
     return await this.siteRepository.getSite(siteId);
@@ -76,10 +75,6 @@ export class SiteService {
     this.teamService.isOwner(member.role);
 
     await this.siteRepository.deleteSite(siteId);
-  }
-
-  private siteExistsOnTeam(team, siteId: string) {
-    console.log(team);
   }
 
   private async teamIsExists(teamId: string) {

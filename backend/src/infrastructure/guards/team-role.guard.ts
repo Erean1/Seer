@@ -26,16 +26,17 @@ export class TeamRoleGuard implements CanActivate {
       throw new UnauthorizedException('Unauthorized');
     }
     if (!teamId) {
-      throw new BadRequestException('Invalid Team ');
+      throw new BadRequestException('Invalid Team');
     }
 
     const roles = this.reflector.get<string[]>('roles', context.getHandler());
+
     if (!roles || roles.length === 0) {
       return true;
     }
     const isMember = await this.teamService.isMember(
       teamId as string,
-      user?.id,
+      user?.sub,
     );
 
     const hasRole = roles.includes(isMember.role);

@@ -11,6 +11,6 @@ export async function updateSite(
   siteId: string,
   data: siteData,
 ) {
-  const res = await axiosClient.post(`teams/${teamId}/sites/${siteId}`, data);
+  const res = await axiosClient.put(`teams/${teamId}/sites/${siteId}`, data);
   return res.data ? res.data : res.error;
 }

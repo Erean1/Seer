@@ -5,6 +5,7 @@ import {
   ManyToOne,
   JoinColumn,
   CreateDateColumn,
+  DeleteDateColumn,
 } from 'typeorm';
 import { TeamEntity } from './team.entity';
 import { UserEntity } from 'src/modules/user/entities/user.entity';
@@ -30,6 +31,9 @@ export class TeamMemberEntity {
 
   @CreateDateColumn({ name: 'joined_at' })
   joinedAt!: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt!: string;
 
   // İlişkiler
   @ManyToOne(() => TeamEntity, (team) => team.members, { onDelete: 'CASCADE' })

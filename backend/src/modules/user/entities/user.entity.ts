@@ -1,8 +1,10 @@
 import { NotificationEntity } from 'src/modules/notifications/entities/notification.entity';
+import { TeamInviteCodeEntity } from 'src/modules/team/entities/team-invite-code.entity';
 import { TeamMemberEntity } from 'src/modules/team/entities/team-member.entity';
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   Index,
   OneToMany,
@@ -18,7 +20,7 @@ export class UserEntity {
   @Column({ unique: true, length: 50 })
   email!: string;
 
-  @Column({ length: 100 })
+  @Column({ length: 100, unique: true })
   username!: string;
 
   @Column({ name: 'password_hash' })
@@ -58,10 +60,16 @@ export class UserEntity {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt!: string;
+
   // İlişkiler
   @OneToMany(() => TeamMemberEntity, (member) => member.user)
   memberships!: TeamMemberEntity[];
 
   @OneToMany(() => NotificationEntity, (notification) => notification.user)
   notifications!: NotificationEntity[];
+
+  @OneToMany(() => TeamInviteCodeEntity, (invite) => invite.user)
+  invites!: TeamInviteCodeEntity[];
 }
